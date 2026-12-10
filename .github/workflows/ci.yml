@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON_DEFAULT: "3.13"
+
+jobs:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_DEFAULT }}
+      - name: Install Ruff
+        run: pip install "$(grep -E '^ruff==' requirements-dev.txt)"
+      - name: Ruff lint
+        run: ruff check --output-format=github .
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Check version, tag format and changelog
+        run: |
+          version=$(python -c "import re;print(re.search(r'__version__ = \"(.+)\"', open('damready/__init__.py').read())[1])")
+          echo "Damready version $version"
+          python scripts/changelog_notes.py "$version" > /dev/null
+
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: damready
+          POSTGRES_PASSWORD: damready
+          POSTGRES_DB: damready
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U damready" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgis://damready:damready@localhost:5432/damready
+      DAMREADY_SECRET_KEY: ci-only-secret-key
+      DAMREADY_PDF_BASEMAP: "0"
+      DAMREADY_BUILD: ${{ github.run_number }}
+      DAMREADY_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries (GDAL, GEOS, PROJ, Pango)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gdal-bin libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Django system checks
+        run: python manage.py check
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: pytest --cov --cov-report=xml --cov-report=term --junitxml=junit.xml
+      - name: Sample documents from the demo plan
+        if: matrix.python == env.PYTHON_DEFAULT
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_demo
+          python manage.py export_plan --demo --out sample-documents --prefix willow-creek-demo-
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-py${{ matrix.python }}
+          path: |
+            coverage.xml
+            junit.xml
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == env.PYTHON_DEFAULT
+        with:
+          name: sample-documents
+          path: sample-documents/
+
+  docker:
+    name: Docker image build and smoke test
+    runs-on: ubuntu-24.04
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build metadata
+        id: meta
+        run: |
+          echo "version=$(python3 -c "import re;print(re.search(r'__version__ = \"(.+)\"', open('damready/__init__.py').read())[1])")" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: damready:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            DAMREADY_VERSION=${{ steps.meta.outputs.version }}
+            DAMREADY_BUILD=${{ github.run_number }}
+            DAMREADY_COMMIT=${{ github.sha }}
+            DAMREADY_BUILT_AT=${{ steps.meta.outputs.built_at }}
+      - name: Smoke test against PostGIS
+        run: |
+          docker network create smoke
+          docker run -d --name db --network smoke -e POSTGRES_USER=damready -e POSTGRES_PASSWORD=damready \
+            -e POSTGRES_DB=damready postgis/postgis:16-3.4
+          for i in $(seq 1 60); do docker exec db pg_isready -U damready && break; sleep 2; done
+          sleep 3
+          docker run -d --name web --network smoke -p 8000:8000 \
+            -e DATABASE_URL=postgis://damready:damready@db:5432/damready \
+            -e DAMREADY_SECRET_KEY=smoke-test-key -e DAMREADY_ALLOWED_HOSTS=localhost \
+            -e DAMREADY_SSL_REDIRECT=0 -e DAMREADY_PDF_BASEMAP=0 damready:ci
+          for i in $(seq 1 60); do curl -fsS http://localhost:8000/healthz && break; sleep 2; done
+          curl -fsS http://localhost:8000/healthz | python3 -c "import json,sys; b=json.load(sys.stdin); assert b['status']=='ok' and b['build']=='${{ github.run_number }}', b; print(b)"
+          curl -fsS -o /dev/null -w "home %{http_code}\n" http://localhost:8000/
+          docker exec web python manage.py seed_demo
+          docker exec web python manage.py export_plan --demo --out /tmp/out
+          docker exec web python -c "import pathlib; assert pathlib.Path('/tmp/out/emergency-action-plan.pdf').read_bytes()[:4] == b'%PDF'"
+      - name: Container logs
+        if: failure()
+        run: docker logs web || true

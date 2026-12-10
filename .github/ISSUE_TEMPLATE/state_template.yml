@@ -1,0 +1,22 @@
+name: State template request or correction
+description: Add a state's EAP format, or correct an existing one.
+labels: [state-template]
+body:
+  - type: input
+    id: state
+    attributes:
+      label: State
+      placeholder: e.g. Pennsylvania (PA)
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Link to the official EAP template or rule
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What differs from the FEMA layout?
+      description: Section order and headings, names of emergency levels, required forms, exercise frequency, contact verification.

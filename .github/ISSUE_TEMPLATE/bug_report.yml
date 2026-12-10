@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Damready does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. **Do not include real phone numbers, names or addresses from your plan.**
+        If a dam is in trouble right now, call 911.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Damready version and build
+      description: Shown in the page footer and at /healthz, e.g. "1.0.0 (build 42, 1a2b3c4)".
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [NID lookup, Flood map import, Call-down flowcharts, PDF output, Field card, Contact confirmation, Drills and reviews, State template, Installation, Other]
+  - type: input
+    id: template
+    attributes:
+      label: State template
+      placeholder: e.g. WI, RI, FEMA
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: shell
