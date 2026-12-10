@@ -1,0 +1,58 @@
+# Local or single-server deployment: PostGIS, the web app and the daily upkeep job.
+#   cp .env.example .env   # then edit
+#   docker compose up -d
+#   docker compose exec web python manage.py createsuperuser
+#   docker compose exec web python manage.py seed_demo   # optional fictional demo
+name: damready
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: damready
+      POSTGRES_USER: damready
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-damready}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U damready -d damready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    image: ${DAMREADY_IMAGE:-ghcr.io/lobojoel2003/damready:latest}
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgis://damready:${POSTGRES_PASSWORD:-damready}@db:5432/damready
+    ports:
+      - "${DAMREADY_PORT:-8000}:8000"
+    volumes:
+      - app-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  upkeep:
+    image: ${DAMREADY_IMAGE:-ghcr.io/lobojoel2003/damready:latest}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgis://damready:${POSTGRES_PASSWORD:-damready}@db:5432/damready
+      DAMREADY_MIGRATE: "0"
+    volumes:
+      - app-data:/data
+    depends_on:
+      web:
+        condition: service_healthy
+    # Contact confirmations, drill scheduling and reminders, once a day.
+    command: ["sh", "-c", "while true; do python manage.py damready_upkeep; sleep 86400; done"]
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  app-data:
