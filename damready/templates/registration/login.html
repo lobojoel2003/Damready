@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card">
+    <h1>Sign in</h1>
+    <form method="post">{% csrf_token %}
+      {% include "partials/form_fields.html" with grid_class="stack" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="actions"><button class="btn btn-primary" type="submit">Sign in</button> <a href="{% url 'core:signup' %}">Create an account</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

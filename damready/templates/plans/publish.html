@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Publish{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<div class="split">
+  <section>
+    {% if form %}
+    <form method="post" class="card">{% csrf_token %}
+      <h2>Publish revision {{ plan.version|add:1 }}</h2>
+      <p class="muted">Publishing makes the plan active, stores a PDF snapshot in the record of revisions, and starts the yearly upkeep: contact confirmations and drill scheduling.</p>
+      <ul class="checklist">
+        {% for check in checks %}<li class="{% if check.ok %}ok{% else %}todo{% endif %}"><span class="icon">{% if check.ok %}✓{% else %}!{% endif %}</span><div><a class="label" href="{{ check.url }}">{{ check.label }}</a><div class="detail">{{ check.detail }}</div></div></li>{% endfor %}
+      </ul>
+      {% include "partials/form_fields.html" with grid_class="stack" %}
+      <button class="btn btn-primary" type="submit">Publish revision {{ plan.version|add:1 }}</button>
+    </form>
+    {% endif %}
+  </section>
+  <aside class="card">
+    <h2>Record of revisions</h2>
+    <ul class="checklist">
+      {% for rev in revisions %}<li><div><a class="label" href="{% url 'documents:revision_pdf' plan.pk rev.version %}">Revision {{ rev.version }} · {{ rev.revised_on }}</a><div class="detail">{{ rev.summary }}{% if rev.revised_by %} — {{ rev.revised_by }}{% endif %}</div></div></li>
+      {% empty %}<li class="muted">Not published yet.</li>{% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

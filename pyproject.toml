@@ -1,0 +1,98 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "damready"
+dynamic = ["version"]
+description = "Emergency action plans for small dam owners: NID lookup, DSS-WISE Lite flood maps, drag-and-drop call-down flowcharts, state-format PDFs and yearly upkeep."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Damready contributors" }]
+keywords = ["dam safety", "emergency action plan", "EAP", "emergency management", "GIS", "Django", "PostGIS"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Web Environment",
+  "Framework :: Django",
+  "Framework :: Django :: 5.2",
+  "Intended Audience :: Government",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = [
+  "Django>=5.2,<6.0",
+  "dj-database-url>=2.3",
+  "gunicorn>=23",
+  "pillow>=11",
+  "psycopg[binary]>=3.2",
+  "PyYAML>=6",
+  "requests>=2.32",
+  "weasyprint>=66",
+  "whitenoise>=6.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/lobojoel2003/Damready"
+Issues = "https://github.com/lobojoel2003/Damready/issues"
+Changelog = "https://github.com/lobojoel2003/Damready/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "damready.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["damready*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.html", "*.txt", "*.css", "*.js", "*.svg", "*.csv", "static/**/*", "templates/**/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["damready/*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "DJ", "C4", "RUF"]
+ignore = [
+  "S101",   # assert is fine in tests
+  "S308",   # mark_safe is not used on user input
+  "RUF012", # Django class attributes
+  "RUF001", "RUF002", "RUF003", # typographic quotes and dashes are intentional
+  "DJ001",  # blank CharFields are intentional
+  "S113",   # requests timeouts are set explicitly
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B011"]
+"damready/settings_test.py" = ["F403", "F405", "E402"]
+"damready/core/management/commands/seed_demo.py" = ["E501"]  # demo data tables
+
+[tool.ruff.lint.isort]
+known-first-party = ["damready"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "damready.settings_test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+  "ignore::DeprecationWarning:weasyprint.*",
+  "ignore::DeprecationWarning:fontTools.*",
+]
+
+[tool.coverage.run]
+source = ["damready"]
+omit = ["damready/*/migrations/*", "damready/wsgi.py", "damready/settings_test.py"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 85

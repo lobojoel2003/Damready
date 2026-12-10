@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Plan settings{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<div class="split">
+  <form method="post" class="card">{% csrf_token %}
+    <h2>Plan settings</h2>
+    {% include "partials/form_fields.html" %}
+    <button class="btn btn-primary" type="submit">Save</button>
+  </form>
+  <aside class="card">
+    <h2>About this template</h2>
+    <dl class="kv">
+      <dt>Name</dt><dd>{{ template.name }}</dd>
+      <dt>Agency</dt><dd>{{ template.agency_name }}</dd>
+      {% if template.regulation %}<dt>Rule</dt><dd>{{ template.regulation }}</dd>{% endif %}
+      <dt>Status</dt><dd>{{ template.review_status|capfirst }}</dd>
+      <dt>Confirm contacts</dt><dd>Every {{ template.contact_verification_months }} months</dd>
+    </dl>
+    <p class="muted" style="margin-top:1rem">{{ template.review_note }}</p>
+    {% if template.source.url %}<p><a href="{{ template.source.url }}" target="_blank" rel="noopener">{{ template.source.title }}</a></p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

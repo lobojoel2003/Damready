@@ -1,0 +1,33 @@
+<div class="plan-header">
+  <div class="inner">
+    <div class="plan-title">
+      <div>
+        <div class="eyebrow">{{ plan.template.name }} · {{ plan.version_label }}</div>
+        <h1>{{ plan.dam.name }}</h1>
+        <div class="meta">
+          {% if plan.dam.nid_id %}NID {{ plan.dam.nid_id }} · {% endif %}{{ plan.dam.county }}{% if plan.dam.county %} County, {% endif %}{{ plan.dam.state }}
+          · <span class="badge hazard-{{ plan.dam.hazard_class }}">{{ plan.dam.get_hazard_class_display }} hazard</span>
+          · <span class="badge {% if plan.status == 'active' %}ok{% else %}info{% endif %}">{{ plan.get_status_display }}</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="{% url 'documents:field_card' plan.pk %}" target="_blank" rel="noopener">Field card PDF</a>
+        <a class="btn btn-dark" href="{% url 'documents:plan_pdf' plan.pk %}" target="_blank" rel="noopener">Full plan PDF</a>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Plan sections">
+      {% with name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+      <a href="{% url 'plans:detail' plan.pk %}" {% if name == 'detail' and ns == 'plans' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'dams:detail' plan.dam.pk %}">Dam</a>
+      <a href="{% url 'plans:contacts' plan.pk %}" {% if name == 'contacts' or name == 'contact_edit' %}aria-current="page"{% endif %}>Contacts</a>
+      <a href="{% url 'plans:calltree' plan.pk plan.template.level_codes.0 %}" {% if name == 'calltree' %}aria-current="page"{% endif %}>Flowcharts</a>
+      <a href="{% url 'inundation:editor' plan.pk %}" {% if ns == 'inundation' %}aria-current="page"{% endif %}>Flood map</a>
+      <a href="{% url 'plans:text' plan.pk %}" {% if name == 'text' %}aria-current="page"{% endif %}>Plan text</a>
+      <a href="{% url 'plans:holders' plan.pk %}" {% if name == 'holders' %}aria-current="page"{% endif %}>Plan holders</a>
+      <a href="{% url 'upkeep:overview' plan.pk %}" {% if ns == 'upkeep' %}aria-current="page"{% endif %}>Upkeep</a>
+      <a href="{% url 'plans:publish' plan.pk %}" {% if name == 'publish' %}aria-current="page"{% endif %}>Publish</a>
+      <a href="{% url 'plans:settings' plan.pk %}" {% if name == 'settings' %}aria-current="page"{% endif %}>Settings</a>
+      {% endwith %}
+    </nav>
+  </div>
+</div>

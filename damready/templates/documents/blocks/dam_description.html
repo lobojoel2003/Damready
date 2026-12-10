@@ -1,0 +1,27 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <table class="kv">
+    <tr><td>Dam name</td><td>{{ dam.name }}{% if dam.other_names %} ({{ dam.other_names }}){% endif %}</td></tr>
+    <tr><td>NID ID / state ID</td><td>{{ dam.nid_id|default:"—" }} / {{ dam.state_id|default:"—" }}</td></tr>
+    <tr><td>Latitude, longitude</td><td>{{ dam.latitude|floatformat:5 }}, {{ dam.longitude|floatformat:5 }}</td></tr>
+    <tr><td>County, state</td><td>{{ dam.county|default:"—" }}, {{ dam.state }}</td></tr>
+    <tr><td>River or stream</td><td>{{ dam.river|default:"—" }}</td></tr>
+    <tr><td>Nearest downstream community</td><td>{{ dam.nearest_city|default:"—" }}{% if dam.distance_to_city_mi %} ({{ dam.distance_to_city_mi|floatformat:1 }} miles){% endif %}</td></tr>
+    <tr><td>Counties in the flood path</td><td>{{ dam.downstream_county_label|default:"—" }}</td></tr>
+    <tr><td>Hazard potential classification</td><td>{{ dam.get_hazard_class_display }}</td></tr>
+    <tr><td>Dam type</td><td>{{ dam.dam_type|default:"—" }}</td></tr>
+    <tr><td>Purposes</td><td>{{ dam.purposes|default:"—" }}</td></tr>
+    <tr><td>Height</td><td>{% if dam.height_ft %}{{ dam.height_ft|floatformat:0 }} ft{% else %}—{% endif %}</td></tr>
+    <tr><td>Crest length</td><td>{% if dam.length_ft %}{{ dam.length_ft|floatformat:0 }} ft{% else %}—{% endif %}</td></tr>
+    <tr><td>Storage (maximum / normal)</td><td>{% if dam.max_storage_acft %}{{ dam.max_storage_acft|floatformat:0 }}{% else %}—{% endif %} / {% if dam.normal_storage_acft %}{{ dam.normal_storage_acft|floatformat:0 }}{% else %}—{% endif %} acre-feet</td></tr>
+    <tr><td>Normal surface area</td><td>{% if dam.surface_area_acres %}{{ dam.surface_area_acres|floatformat:0 }} acres{% else %}—{% endif %}</td></tr>
+    <tr><td>Drainage area</td><td>{% if dam.drainage_area_sqmi %}{{ dam.drainage_area_sqmi|floatformat:1 }} square miles{% else %}—{% endif %}</td></tr>
+    <tr><td>Spillway</td><td>{{ dam.spillway_type|default:"—" }}</td></tr>
+    <tr><td>Year completed</td><td>{{ dam.year_completed|default:"—" }}</td></tr>
+    <tr><td>Owner / operator</td><td>{{ dam.owner_name|default:dam.organization.name }} / {{ dam.operator_name|default:"—" }}</td></tr>
+  </table>
+  <h2>Directions to the dam</h2>
+  {% if dam.directions %}{{ dam.directions|linebreaks }}{% else %}<p class="muted">Not provided.</p>{% endif %}
+  <h2>Description of the dam</h2>
+  {% if dam.description %}{{ dam.description|linebreaks }}{% else %}<p class="muted">Not provided.</p>{% endif %}
+</section>

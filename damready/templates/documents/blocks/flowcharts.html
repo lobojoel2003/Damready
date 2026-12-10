@@ -1,0 +1,14 @@
+{% for item in levels %}
+<section class="flowchart">
+  {% if forloop.first %}<h1 class="section-title" id="sec-{{ section.id }}" style="font-size:11pt;border-width:1pt;margin-bottom:6pt">{{ section.heading }}</h1>{% endif %}
+  <div class="flow-head" style="background: {{ item.level.color }}">
+    <div><h1>{{ item.level.name }}</h1><p>{{ item.level.summary }}</p></div>
+  </div>
+  {% if item.has_tree %}
+    <img class="flow-img" style="width: {{ item.width_in }}in" src="data:image/svg+xml;base64,{{ item.svg_b64 }}" alt="{{ item.level.name }} notification flowchart">
+  {% else %}
+    <div class="empty-flow">No flowchart has been built for this level yet.</div>
+  {% endif %}
+  <p class="small muted" style="margin-top:6pt">Numbers show the calling order. Each person calls the people directly below them. If you cannot reach someone, move on to the next person and try again later. {% if item.level.code == template.level_codes|last %}<strong>If people are in danger, call 911 before anyone else.</strong>{% endif %}</p>
+</section>
+{% endfor %}

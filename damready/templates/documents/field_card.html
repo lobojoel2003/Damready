@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Field card: {{ dam.name }}</title>
+<meta name="generator" content="Damready {{ build_info.label }}">
+<style>
+@page { size: Letter landscape; margin: 0.32in 0.35in 0.3in; }
+html { font-family: "DejaVu Sans", "Liberation Sans", Helvetica, Arial, sans-serif; font-size: 6.9pt; line-height: 1.25; color: #0f172a; }
+body { margin: 0; }
+.head { display: flex; justify-content: space-between; align-items: stretch; gap: 8pt; }
+.title { background: #13294b; color: #fff; padding: 6pt 9pt; border-radius: 4pt; flex: 1; }
+.title .k { font-size: 6.6pt; letter-spacing: 1pt; text-transform: uppercase; color: #9cc5f5; font-weight: 700; }
+.title h1 { font-size: 15pt; margin: 1pt 0; }
+.title .meta { color: #dbe7f7; font-size: 7.4pt; }
+.sos { border: 2.5pt solid #c8102e; border-radius: 4pt; padding: 5pt 9pt; width: 2.6in; text-align: center; }
+.sos strong { display: block; font-size: 15pt; color: #c8102e; line-height: 1.1; }
+.sos span { font-size: 7.4pt; }
+.where { margin: 5pt 0; padding: 4pt 7pt; background: #f1f5f9; border-radius: 3pt; }
+.main { display: flex; gap: 6pt; align-items: flex-start; }
+.cols { display: flex; gap: 6pt; flex: none; width: 7.55in; }
+.col { flex: none; width: 2.45in; border: 1pt solid #cbd5e1; border-radius: 4pt; overflow: hidden; }
+.col h2 { margin: 0; color: #fff; font-size: 9.4pt; padding: 4pt 6pt; }
+.col h2 small { display: block; font-size: 6.6pt; font-weight: 400; opacity: .95; }
+.col .body { padding: 4pt 6pt; }
+.col h3 { font-size: 6.8pt; text-transform: uppercase; letter-spacing: .6pt; color: #475569; margin: 4pt 0 2pt; }
+ul, ol { margin: 0; padding-left: 10pt; }
+li { margin-bottom: 1.2pt; }
+.calls { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.calls td { border-bottom: .5pt solid #e2e8f0; padding: 1.4pt 0; }
+.calls .who { overflow: hidden; white-space: nowrap; padding-right: 4pt; }
+.calls td.phone { width: 0.82in; text-align: right; }
+.calls .n { display: inline-block; width: 9pt; height: 9pt; border-radius: 5pt; color: #fff; text-align: center; font-size: 6pt; line-height: 9pt; font-weight: 700; margin-right: 2pt; }
+.calls .phone { font-weight: 800; white-space: nowrap; font-size: 7.4pt; }
+.calls .sub { color: #64748b; font-size: 6.2pt; }
+.side { width: 2.6in; flex: none; }
+.side td strong { font-size: 6.8pt; }
+.side h3 { font-size: 6.8pt; text-transform: uppercase; letter-spacing: .6pt; color: #475569; margin: 5pt 0 2pt; }
+.side table { width: 100%; border-collapse: collapse; font-size: 7pt; }
+.side th { text-align: left; background: #eef2f7; padding: 2pt 4pt; }
+.side td { padding: 2pt 4pt; border-bottom: .5pt solid #e2e8f0; }
+.num { display: inline-block; min-width: 10pt; height: 10pt; line-height: 10pt; border-radius: 5pt; background: #b01228; color: #fff; text-align: center; font-weight: 700; font-size: 6.4pt; }
+.num.road { background: #c85000; }
+.side img { width: 100%; border: .6pt solid #94a3b8; border-radius: 3pt; }
+.foot { margin-top: 4pt; font-size: 6.2pt; color: #64748b; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="title">
+    <div class="k">Emergency field card · keep in the truck</div>
+    <h1>{{ dam.name }}</h1>
+    <div class="meta">{% if dam.nid_id %}NID {{ dam.nid_id }} · {% endif %}{{ dam.county }}{% if dam.county %} County, {% endif %}{{ dam.state }} · {{ dam.get_hazard_class_display }} hazard · Lat/long {{ dam.latitude|floatformat:5 }}, {{ dam.longitude|floatformat:5 }}</div>
+  </div>
+  <div class="sos"><strong>Dam failing? Call 911.</strong><span>Say: “{{ dam.name }} is failing. Evacuate {{ dam.nearest_city|default:"downstream" }}.” Get to high ground.</span></div>
+</div>
+{% if dam.directions %}<div class="where"><strong>Directions:</strong> {{ dam.directions|truncatechars:260 }}</div>{% endif %}
+
+<div class="main">
+<div class="cols">
+  {% for col in columns %}
+  <div class="col">
+    <h2 style="background: {{ col.level.color }}">{{ col.level.name }}<small>{{ col.level.summary }}</small></h2>
+    <div class="body">
+      {% if col.signs %}<h3>Signs</h3><ul>{% for s in col.signs|slice:":3" %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      <h3>Call in this order</h3>
+      {% if col.calls %}
+      <table class="calls">
+        {% for row in col.calls|slice:":12" %}
+        <tr><td class="who" style="padding-left: {{ row.depth }}0pt"><span class="n" style="background: {{ col.level.color }}">{{ row.order }}</span><strong>{{ row.label }}</strong></td><td class="phone">{{ row.contact.phone_primary }}</td></tr>
+        {% endfor %}
+      </table>
+      {% if col.calls|length > 12 %}<div class="sub">+ {{ col.calls|length|add:"-12" }} more in the full plan</div>{% endif %}
+      {% else %}<p class="sub">No flowchart yet: call 911, then county emergency management.</p>{% endif %}
+      <h3>Do</h3>
+      <ol>{% for a in col.actions %}<li>{{ a }}</li>{% endfor %}</ol>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="side">
+  {% if map_image %}<img src="{{ map_image }}" alt="Flood area map">{% endif %}
+  <h3>First reached by the flood</h3>
+  <table>
+    <tr><th>#</th><th>Place</th><th>Arrives</th><th>People</th></tr>
+    {% for n, f in first_hit %}
+    <tr><td><span class="num{% if f.is_line %} road{% endif %}">{{ n }}</span></td><td><strong>{{ f.name|truncatechars:30 }}</strong></td><td class="nowrap">{% if f.arrival_minutes is not None %}{{ f.arrival_minutes }} min{% else %}—{% endif %}</td><td>{{ f.occupants|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="4">No homes or roads marked yet. See the full plan.</td></tr>{% endfor %}
+  </table>
+</div>
+</div>
+<div class="foot">
+  <span>{% if plan.version %}Plan revision {{ plan.version }}, effective {{ plan.effective_date|date:"M j, Y" }}{% else %}DRAFT plan, not yet published{% endif %} · {{ template.name }} · Printed {{ generated_at|date:"M j, Y" }}</span>
+  <span>Phone numbers are confirmed yearly. Replace this card after every revision. Damready {{ build_info.version }}</span>
+</div>
+</body>
+</html>

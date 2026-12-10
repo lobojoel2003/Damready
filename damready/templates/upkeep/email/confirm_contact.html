@@ -1,0 +1,9 @@
+<!doctype html>
+<html><body style="font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#1e293b;max-width:560px;margin:0 auto;padding:24px">
+  <p style="font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Yearly check · {{ organization }}</p>
+  <h1 style="font-size:22px;color:#0f172a">Is this still your number, {{ contact.name }}?</h1>
+  <p>{{ organization }} lists you in the Emergency Action Plan for <strong>{{ dams|join:", " }}</strong>. If the dam is in trouble, they will call you at:</p>
+  <p style="font-size:22px;font-weight:800;color:#0f172a">{{ contact.phone_primary }}{% if contact.phone_secondary %}<br><span style="font-size:15px;font-weight:600;color:#475569">alternate {{ contact.phone_secondary }}</span>{% endif %}</p>
+  <p><a href="{{ url }}" style="display:inline-block;background:#2574d6;color:#fff;text-decoration:none;padding:12px 20px;border-radius:9px;font-weight:700">Confirm or update my details</a></p>
+  <p style="color:#64748b;font-size:13px">The link works for {{ valid_days }} days. Sent by Damready on behalf of {{ organization }}.</p>
+</body></html>

@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Not allowed{% endblock %}
+{% block content %}<div class="card empty"><h1>Not allowed</h1><p>{{ exception|default:"Your role in this organization cannot make this change. Ask an administrator." }}</p><p><a class="btn" href="/">Go to Damready</a></p></div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Plan text{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2>Plan text</h2><p>Defaults come from the {{ template.name }} template. Edit them to fit your dam; clear a box to go back to the default.</p></div></div>
+<form method="post" class="card">{% csrf_token %}
+  {% include "partials/form_fields.html" with grid_class="stack" %}
+  <button class="btn btn-primary" type="submit">Save text</button>
+</form>
+{% endblock %}

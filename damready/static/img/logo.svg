@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Damready">
+  <title>Damready</title>
+  <rect width="64" height="64" rx="14" fill="#13294b"/>
+  <path d="M8 24c4 0 4-3 8-3s4 3 8 3 4-3 8-3" fill="none" stroke="#7cc4ff" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M8 33c4 0 4-3 8-3s4 3 8 3 4-3 8-3" fill="none" stroke="#7cc4ff" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>
+  <path d="M8 42c4 0 4-3 8-3s4 3 8 3 4-3 8-3" fill="none" stroke="#7cc4ff" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>
+  <path d="M34 12h9l13 40H34z" fill="#e8eef6"/>
+  <path d="M34 12h9l13 40H34z" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M39 33l4.5 4.5L52 27" fill="none" stroke="#1aa36f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Link no longer active{% endblock %}
+{% block content %}
+<div class="narrow card"><h1>This link is no longer active</h1>
+<p>{% if confirmation.responded_at %}Your details were already confirmed on {{ confirmation.responded_at|date:"M j, Y" }}. Thank you.{% else %}This confirmation link has expired.{% endif %}</p>
+<p>If your phone number has changed, please tell {{ organization }}{% if organization.phone %} at <span class="phone">{{ organization.phone }}</span>{% endif %}.</p></div>
+{% endblock %}

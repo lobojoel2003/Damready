@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}{{ dam.name }}{% endblock %}
+{% block plan_header %}{% with plan=plans.0 %}{% if plan %}{% include "partials/plan_header.html" %}{% endif %}{% endwith %}{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Inventory</h2>
+      <div class="actions">
+        {% if dam.nid_id %}<form class="inline-form" method="post" action="{% url 'dams:refresh' dam.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit" title="Copy the latest NID values, keeping your directions and description">Refresh from NID</button></form>{% endif %}
+        <a class="btn btn-sm btn-primary" href="{% url 'dams:edit' dam.pk %}">Edit</a>
+      </div>
+    </div>
+    <dl class="kv">
+      <dt>NID ID</dt><dd>{{ dam.nid_id|default:"—" }}</dd>
+      <dt>State ID</dt><dd>{{ dam.state_id|default:"—" }}</dd>
+      <dt>Location</dt><dd>{{ dam.latitude|floatformat:5 }}, {{ dam.longitude|floatformat:5 }}</dd>
+      <dt>County</dt><dd>{{ dam.county|default:"—" }}, {{ dam.state }}</dd>
+      <dt>Downstream</dt><dd>{{ dam.downstream_county_label|default:"—" }}</dd>
+      <dt>Nearest community</dt><dd>{{ dam.nearest_city|default:"—" }}{% if dam.distance_to_city_mi %} ({{ dam.distance_to_city_mi|floatformat:1 }} mi){% endif %}</dd>
+      <dt>River or stream</dt><dd>{{ dam.river|default:"—" }}</dd>
+      <dt>Hazard class</dt><dd><span class="badge hazard-{{ dam.hazard_class }}">{{ dam.get_hazard_class_display }}</span></dd>
+      <dt>Type</dt><dd>{{ dam.dam_type|default:"—" }}</dd>
+      <dt>Height</dt><dd>{% if dam.height_ft %}{{ dam.height_ft|floatformat:0 }} ft{% else %}—{% endif %}</dd>
+      <dt>Crest length</dt><dd>{% if dam.length_ft %}{{ dam.length_ft|floatformat:0|intcomma }} ft{% else %}—{% endif %}</dd>
+      <dt>Max storage</dt><dd>{% if dam.max_storage_acft %}{{ dam.max_storage_acft|floatformat:0|intcomma }} acre-ft{% else %}—{% endif %}</dd>
+      <dt>Surface area</dt><dd>{% if dam.surface_area_acres %}{{ dam.surface_area_acres|floatformat:0 }} acres{% else %}—{% endif %}</dd>
+      <dt>Drainage area</dt><dd>{% if dam.drainage_area_sqmi %}{{ dam.drainage_area_sqmi|floatformat:1 }} sq mi{% else %}—{% endif %}</dd>
+      <dt>Completed</dt><dd>{{ dam.year_completed|default:"—" }}</dd>
+      <dt>Owner</dt><dd>{{ dam.owner_name|default:dam.organization.name }}</dd>
+      <dt>Operator</dt><dd>{{ dam.operator_name|default:"—" }}</dd>
+    </dl>
+  </section>
+  <section>
+    <div class="card"><h2>Directions for responders</h2>{% if dam.directions %}<p class="prose">{{ dam.directions|linebreaksbr }}</p>{% else %}<p class="muted">Not written yet. <a href="{% url 'dams:edit' dam.pk %}">Add directions</a>: roads, gates, keys and where to park.</p>{% endif %}</div>
+    <div class="card"><h2>Description</h2>{% if dam.description %}<p class="prose">{{ dam.description|linebreaksbr }}</p>{% else %}<p class="muted">Not written yet. <a href="{% url 'dams:edit' dam.pk %}">Describe</a> the embankment, spillways and outlet.</p>{% endif %}</div>
+  </section>
+</div>
+{% endblock %}

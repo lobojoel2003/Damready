@@ -1,0 +1,9 @@
+<section class="page">
+  <h1 class="section-title">{{ section.heading }}</h1>
+  <ul class="toc">
+    {% for s in sections %}{% if s.block != "cover" and s.block != "toc" %}
+    <li><a href="#sec-{{ s.id }}">{{ s.heading }}</a></li>
+    {% endif %}{% endfor %}
+  </ul>
+  <div class="callout"><strong>How to use this plan.</strong> When something unusual happens at the dam: (1) detect and describe it, (2) decide the emergency level with the table in the detection section, (3) make the calls on that level's flowchart, (4) take the expected actions, and (5) end the emergency and write a follow-up report.</div>
+</section>

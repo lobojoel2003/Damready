@@ -1,0 +1,8 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <p>After the calls are made, the dam owner takes the actions below for the level declared, as long as it is safe to do so. Never put yourself in danger to save the dam.</p>
+  {% for item in levels %}
+    <h2 style="color: {{ item.level.color }}">{{ item.level.name }}</h2>
+    <ol>{% for action in item.actions %}<li>{{ action }}</li>{% endfor %}</ol>
+  {% endfor %}
+</section>

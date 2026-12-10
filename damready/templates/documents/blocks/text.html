@@ -1,0 +1,4 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  {% for key, value in texts.items %}{% if key == section.id %}{{ value|linebreaks }}{% endif %}{% endfor %}
+</section>

@@ -1,0 +1,14 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <p>A plan only works if its phone numbers are right and people know their parts. The owner keeps this plan current as follows.</p>
+  <table>
+    <tr><th style="width:40%">Task</th><th style="width:22%">How often</th><th>Record kept in</th></tr>
+    <tr><td>Confirm every phone number and email in this plan</td><td>Every {{ template.contact_verification_months }} months</td><td>Appendix C: contact verification record</td></tr>
+    {% if template.requirements.annual_review %}<tr><td>Review the whole plan and update it for changes downstream</td><td>Every year</td><td>Appendix C: annual review record</td></tr>{% endif %}
+    {% for ex in template.exercises %}<tr><td>{{ ex.label }}</td><td>Every {% if ex.every_years == 1 %}year{% else %}{{ ex.every_years }} years{% endif %}</td><td>Appendix C: exercise log</td></tr>{% endfor %}
+    {% if template.requirements.plan_update_years %}<tr><td>Full update of the plan, including the inundation maps</td><td>At least every {{ template.requirements.plan_update_years }} years</td><td>Appendix D: record of revisions</td></tr>{% endif %}
+    <tr><td>Send every plan holder the new version after a revision</td><td>After each revision</td><td>Appendix B: plan holders</td></tr>
+  </table>
+  <p>Damready sends each contact a confirmation request every year, schedules the exercises above, and reminds the owner before they are due.</p>
+  {% if template.regulation %}<p class="muted">Applicable rule: {{ template.regulation }}. Reviewing agency: {{ template.agency_name }}.</p>{% endif %}
+</section>

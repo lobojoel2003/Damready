@@ -1,0 +1,15 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <p><strong>Step 1, detect:</strong> unusual conditions are found during routine inspections, after heavy rain or an earthquake, or reported by neighbours. Write down what you see, where, and when, and note the reservoir level.</p>
+  <p><strong>Step 2, decide the emergency level:</strong> use the definitions and the table below. If in doubt, choose the higher level. Re-assess as conditions change.</p>
+  {% for item in levels %}
+    <div class="callout" style="border-color: {{ item.level.color }}"><strong>{{ item.level.name }}.</strong> {{ item.level.description }}</div>
+  {% endfor %}
+  <h2>Guidance for deciding the emergency level</h2>
+  <table class="detect">
+    <tr><th>Event</th>{% for item in levels %}<th class="lvl" style="background: {{ item.level.color }}">{{ item.level.short }}</th>{% endfor %}</tr>
+    {% for row in condition_rows %}
+    <tr><td><strong>{{ row.event }}</strong></td>{% for cell in row.cells %}<td>{{ cell|default:"" }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+</section>

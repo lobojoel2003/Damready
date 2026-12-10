@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Flood map{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/maplibre-gl/maplibre-gl.css' %}">{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<div class="map-layout">
+  <section>
+    {% if can_edit %}
+    <div class="map-toolbar" role="toolbar" aria-label="Map tools">
+      <button class="btn btn-sm" type="button" data-mode="browse" aria-pressed="true">Browse</button>
+      <button class="btn btn-sm" type="button" data-mode="point" aria-pressed="false">Mark a home or building</button>
+      <button class="btn btn-sm" type="button" data-mode="line" aria-pressed="false">Trace a road</button>
+      <button class="btn btn-sm btn-primary hidden" type="button" id="finish-line">Finish road</button>
+      <span class="muted" id="map-hint" style="font-size:.88rem"></span>
+    </div>
+    {% endif %}
+    <div id="map" aria-label="Map of the dam and its flood area"></div>
+    <div class="legend">
+      <span><i style="background:rgba(37,116,214,.45);border:2px solid #1552aa"></i>Flood area</span>
+      <span><i style="background:#13294b"></i>Dam</span>
+      <span><i style="background:#b01228;border-radius:50%"></i>Home or building</span>
+      <span><i style="background:#c85000"></i>Road or crossing</span>
+    </div>
+  </section>
+  <aside>
+    <section class="card">
+      <h2>Flood scenarios</h2>
+      {% for m in maps %}
+        <div style="display:flex;justify-content:space-between;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)">
+          <div><strong>{{ m.name }}</strong><br><span class="muted" style="font-size:.88rem">{{ m.get_source_display }} · {{ m.get_scenario_display }} · {{ m.area_sq_mi|floatformat:2 }} sq mi · reaches {{ m.reach_miles|floatformat:1 }} mi</span></div>
+          {% if can_edit %}<form method="post" action="{% url 'inundation:delete_map' plan.pk m.pk %}" onsubmit="return confirm('Remove this flood map?')">{% csrf_token %}<button class="btn btn-sm btn-danger" aria-label="Remove {{ m.name }}">✕</button></form>{% endif %}
+        </div>
+      {% empty %}
+        <p class="muted">No flood map yet. Run your dam in DSS-WISE Lite, the free dam-break mapping tool backed by FEMA (<a href="https://fema.gov/sites/default/files/documents/fema_dss-wise-lite-case-studies-summary.pdf" target="_blank" rel="noopener">case studies</a>), download the results, and upload the .zip here.</p>
+      {% endfor %}
+      {% if form %}
+      <details {% if not maps %}open{% endif %} style="margin-top:1rem">
+        <summary class="btn btn-sm">Import a flood map</summary>
+        <form method="post" action="{% url 'inundation:upload' plan.pk %}" enctype="multipart/form-data" style="margin-top:1rem">{% csrf_token %}
+          {% include "partials/form_fields.html" with grid_class="stack" %}
+          <button class="btn btn-primary" type="submit">Import</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if dam.downstream_county_label %}<p class="muted" style="margin-top:1rem;font-size:.9rem"><strong>Downstream:</strong> {{ dam.downstream_county_label }}</p>{% endif %}
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>At risk</h2><span class="muted" id="feature-count"></span></div>
+      <p class="muted" style="font-size:.9rem">Numbered in the order the flood reaches them. These numbers match the printed map.</p>
+      <ol class="feature-list" id="feature-list"></ol>
+    </section>
+  </aside>
+</div>
+
+<dialog id="feature-dialog">
+  <form method="dialog" id="feature-form">
+    <h2 id="feature-dialog-title">Mark at-risk place</h2>
+    <div class="form-grid">
+      <div class="field"><label for="f-kind">Type</label><select id="f-kind" name="kind">{% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required maxlength="200" placeholder="e.g. Miller farmhouse"></div>
+      <div class="field wide"><label for="f-address">Address or description</label><input id="f-address" name="address" maxlength="300"></div>
+      <div class="field"><label for="f-occupants">People</label><input id="f-occupants" name="occupants" type="number" min="0"></div>
+      <div class="field"><label for="f-arrival">Flood arrives (min)</label><input id="f-arrival" name="arrival_minutes" type="number" min="0"></div>
+      <div class="field"><label for="f-depth">Max depth (ft)</label><input id="f-depth" name="max_depth_ft" type="number" min="0" step="0.1"></div>
+      <div class="field"><label for="f-contact">Who to call</label><select id="f-contact" name="contact"><option value="">—</option>{% for c in contacts %}<option value="{{ c.pk }}">{{ c.name }}{% if c.agency %} ({{ c.agency }}){% endif %}</option>{% endfor %}</select></div>
+      <div class="field wide"><label for="f-notes">Notes</label><input id="f-notes" name="notes" maxlength="300"></div>
+    </div>
+    <p class="errorlist" id="feature-error" role="alert"></p>
+    <div class="actions"><button class="btn btn-primary" value="save" id="feature-save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn btn-danger hidden" value="delete" id="feature-delete" formnovalidate>Delete</button></div>
+  </form>
+</dialog>
+{{ geojson|json_script:"map-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+window.DAMREADY = {
+  featuresUrl: "{% url 'inundation:features' plan.pk %}",
+  csrf: "{{ csrf_token }}",
+  editable: {{ can_edit|yesno:"true,false" }},
+  basemap: { url: "{{ basemap_url|escapejs }}", attribution: "{{ basemap_attribution|escapejs }}", maxzoom: {{ basemap_max_zoom }} },
+};
+</script>
+<script src="{% static 'vendor/maplibre-gl/maplibre-gl.js' %}"></script>
+<script src="{% static 'js/floodmap.js' %}" defer></script>
+{% endblock %}

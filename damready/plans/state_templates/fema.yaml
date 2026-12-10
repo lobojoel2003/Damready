@@ -1,0 +1,244 @@
+# Generic Emergency Action Plan template.
+#
+# Structure follows FEMA P-64, "Federal Guidelines for Dam Safety: Emergency
+# Action Planning for Dams" (2013): notification flowcharts up front, then the
+# five-step response process (event detection, emergency level determination,
+# notification and communication, expected actions, termination and
+# follow-up), maps, and maintenance records. State templates extend this file
+# and override only what differs.
+#
+# Schema: see docs/state-templates.md. Every file is validated by the tests.
+
+code: FEMA
+name: Generic (FEMA P-64)
+state: ""
+title: Emergency Action Plan
+agency:
+  name: Your state dam safety program
+  short: State dam safety
+regulation: ""
+source:
+  title: "FEMA P-64, Federal Guidelines for Dam Safety: Emergency Action Planning for Dams (2013)"
+  url: https://www.fema.gov/emergency-managers/risk-management/dam-safety/publications
+review_status: guidance
+review_note: >-
+  Use this template when your state does not publish its own EAP format, or as
+  a starting point. Ask your state dam safety engineer whether additional
+  sections or forms are required.
+
+requirements:
+  contact_verification_months: 12
+  annual_review: true
+  plan_update_years: 5
+  exercises:
+    - kind: drill
+      every_years: 1
+      label: Annual drill or orientation seminar
+    - kind: tabletop
+      every_years: 5
+      label: Tabletop exercise with local emergency management
+
+levels:
+  - code: L1
+    name: "Level 1: Non-failure emergency"
+    short: Level 1
+    color: "#d4a106"
+    summary: An unusual event that is not expected to threaten the dam, but must be watched.
+    description: >-
+      A condition has been observed that is not normal but is not expected to
+      lead to failure if it is dealt with. Examples are new seepage carrying
+      clear water, minor erosion, or high spillway flow without damage. The
+      owner investigates, keeps watch and tells the people on the Level 1
+      flowchart. No evacuation is needed.
+    default_actions:
+      - Inspect the dam and record what you see, with photos, times and reservoir level.
+      - Call the dam safety engineer and describe the condition.
+      - Increase monitoring until the engineer says the condition is stable.
+      - Keep a written log of every call and every action taken.
+  - code: L2
+    name: "Level 2: Potential failure"
+    short: Level 2
+    color: "#e26a00"
+    summary: A developing problem that could lead to failure if it is not controlled.
+    description: >-
+      A situation is developing that could cause the dam to fail, but failure
+      is not imminent. There is time to analyse the problem and take action.
+      Examples are seepage carrying soil, a growing sinkhole, a slide on the
+      embankment, or the reservoir rising toward the top of the dam. Local
+      emergency management is told so it can prepare to warn and evacuate
+      people downstream.
+    default_actions:
+      - Call 911 and county emergency management and tell them a Level 2 emergency is in progress.
+      - Call the state dam safety program and your engineer.
+      - "Lower the reservoir if it is safe: open the outlet, and do not operate damaged equipment."
+      - Keep someone watching the dam at all times, from a safe place.
+      - Stage equipment and materials (sand, rock, pumps, lights) if the engineer directs.
+      - Be ready to declare Level 3 at once if the condition gets worse.
+  - code: L3
+    name: "Level 3: Imminent failure"
+    short: Level 3
+    color: "#c8102e"
+    summary: The dam is failing or about to fail. Evacuate the flood area now.
+    description: >-
+      The dam has failed, is failing, or is about to fail and nothing can stop
+      it. Examples are water flowing over the top of an earthen embankment, a
+      breach that is growing, or muddy water pouring through the dam. People in
+      the flood area must leave immediately.
+    default_actions:
+      - Call 911 first. Say "the dam is failing" and give the dam name and location.
+      - Get yourself and others away from the dam and out of the flood path.
+      - Call county emergency management to confirm evacuation of the flood area.
+      - Call the state dam safety program and the National Weather Service.
+      - Do not return to the dam until responders say it is safe.
+
+# Step 1 and step 2: what to look for and which emergency level it means.
+conditions:
+  - event: Embankment overtopping
+    situations:
+      - {level: L2, text: "Reservoir is within 1 foot of the top of the dam and rising."}
+      - {level: L3, text: "Water is flowing over the top of the dam."}
+  - event: Seepage
+    situations:
+      - {level: L1, text: "New seepage or wet area on the embankment or downstream, carrying clear water."}
+      - {level: L2, text: "Seepage is increasing or carrying soil (cloudy or muddy water)."}
+      - {level: L3, text: "Seepage is rapidly increasing and muddy, or a whirlpool shows in the reservoir."}
+  - event: Sinkholes
+    situations:
+      - {level: L2, text: "A sinkhole or depression appears on the embankment or crest."}
+      - {level: L3, text: "A sinkhole is growing quickly, with seepage or water flowing into it."}
+  - event: Embankment cracking
+    situations:
+      - {level: L1, text: "New cracks in the embankment, without seepage."}
+      - {level: L2, text: "Cracks are growing or have seepage coming from them."}
+      - {level: L3, text: "Cracks across the dam with water flowing through."}
+  - event: Embankment movement
+    situations:
+      - {level: L1, text: "Visual movement or a slide on the embankment that does not reach the crest."}
+      - {level: L2, text: "A slide is growing or reaches the crest, with the reservoir below the slide."}
+      - {level: L3, text: "A slide reaches the crest and the reservoir is high enough to flow through it."}
+  - event: Spillway flow and erosion
+    situations:
+      - {level: L1, text: "Spillway flowing with no erosion, or minor erosion away from the control section."}
+      - {level: L2, text: "Erosion is moving toward the spillway crest or control section."}
+      - {level: L3, text: "Erosion has reached the control section and the reservoir is draining through it."}
+  - event: Earthquake
+    situations:
+      - {level: L1, text: "An earthquake was felt or reported near the dam. Inspect it."}
+      - {level: L2, text: "The earthquake damaged the dam (cracks, settlement, new seepage)."}
+      - {level: L3, text: "Damage from the earthquake is causing uncontrolled release of water."}
+  - event: Security threat or sabotage
+    situations:
+      - {level: L1, text: "Vandalism or a threat that is not credible."}
+      - {level: L2, text: "A credible threat against the dam, or damage that may affect safety."}
+      - {level: L3, text: "Damage from sabotage is causing or may soon cause failure."}
+  - event: Outlet or gate malfunction
+    situations:
+      - {level: L1, text: "A gate or valve will not operate, with no effect on dam safety."}
+      - {level: L2, text: "A malfunction prevents lowering the reservoir while it is rising."}
+
+responsibilities:
+  - party: Dam owner
+    category: owner
+    duties:
+      - Keep this plan current, and give updated copies to every plan holder.
+      - Detect unusual conditions, decide the emergency level, and start the notifications.
+      - Take the actions in this plan to protect the dam and reduce harm downstream.
+      - Declare the end of Level 1 and Level 2 events, and write a follow-up report.
+  - party: Dam operator or tender
+    category: operator
+    duties:
+      - Inspect the dam on schedule and after heavy rain, earthquakes and high flows.
+      - Report unusual conditions to the owner at once, and call 911 if the dam is failing.
+  - party: 911 dispatch and county emergency management
+    category: local_ema
+    duties:
+      - Warn and evacuate people in the flood area during Level 2 and Level 3 events.
+      - Close roads and bridges in the flood path.
+      - Run the emergency response and declare its end for Level 3 events.
+  - party: "{agency}"
+    category: state_dam_safety
+    duties:
+      - Give technical advice during the emergency and review the owner's actions.
+      - Review and file this plan and its updates.
+  - party: National Weather Service
+    category: nws
+    duties:
+      - Issue flash flood warnings for the area downstream when a failure is possible or under way.
+
+termination:
+  default: >-
+    For Level 1 and Level 2 events, the dam owner declares that the emergency
+    is over once the dam safety engineer agrees the dam is stable, and tells
+    everyone who was notified. For a Level 3 event, the incident commander or
+    county emergency management decides when it is safe for people to return.
+    Within 30 days, the owner writes a follow-up report: what happened, what
+    was done, how well this plan worked, and what changes the plan needs.
+
+# Starter call-down trees, by contact category, used by "Start from template".
+call_trees:
+  L1:
+    - category: owner
+      children:
+        - category: operator
+        - category: engineer
+        - category: state_dam_safety
+  L2:
+    - category: owner
+      children:
+        - category: emergency_911
+          children:
+            - category: local_ema
+              children:
+                - category: nws
+        - category: state_dam_safety
+        - category: engineer
+  L3:
+    - category: owner
+      children:
+        - category: emergency_911
+          children:
+            - category: local_ema
+              children:
+                - category: nws
+                - category: downstream
+                - category: utility
+        - category: state_dam_safety
+        - category: engineer
+
+sections:
+  - {id: cover, title: Emergency Action Plan, block: cover}
+  - {id: approval, title: Approval and concurrence, block: signatures}
+  - {id: contents, title: Contents, block: toc}
+  - {id: flowcharts, number: "1", title: Notification flowcharts, block: flowcharts}
+  - id: purpose
+    number: "2"
+    title: Statement of purpose
+    block: text
+    default: >-
+      This Emergency Action Plan (EAP) defines who must be told, and in what
+      order, when an unusual or emergency event happens at {dam}. Its goal is
+      to protect lives and reduce property damage downstream. It lists the
+      steps the dam owner takes at each emergency level and shows the area that
+      would flood if the dam failed.
+  - {id: description, number: "3", title: Project description, block: dam_description}
+  - {id: responsibilities, number: "4", title: EAP responsibilities, block: responsibilities}
+  - {id: detection, number: "5", title: "Step 1 and 2: Event detection and emergency level determination", block: detection}
+  - {id: notification, number: "6", title: "Step 3: Notification and communication", block: notification}
+  - {id: actions, number: "7", title: "Step 4: Expected actions", block: actions}
+  - {id: termination, number: "8", title: "Step 5: Termination and follow-up", block: termination}
+  - {id: maps, number: "9", title: Inundation maps and areas at risk, block: inundation}
+  - id: resources
+    number: "10"
+    title: Resources and site-specific concerns
+    block: text
+    default: >-
+      List equipment, materials and contractors you can call on in an
+      emergency (sand, rock, pumps, an excavator, lights, generators), where
+      they are kept, and how long they take to arrive. Note access problems:
+      locked gates, roads that flood, and when the dam can only be reached on
+      foot.
+  - {id: maintenance, number: "11", title: "EAP maintenance: review, exercises and updates", block: maintenance}
+  - {id: contacts, title: "Appendix A: Contact directory", block: contacts}
+  - {id: holders, title: "Appendix B: Plan holders", block: plan_holders}
+  - {id: records, title: "Appendix C: Records of review, contact verification and exercises", block: records}
+  - {id: revisions, title: "Appendix D: Record of revisions", block: revisions}

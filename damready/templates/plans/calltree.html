@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ level.short }} flowchart{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<nav class="level-tabs" aria-label="Emergency levels">
+  {% for lv in template.levels %}
+  <a href="{% url 'plans:calltree' plan.pk lv.code %}" style="--level: {{ lv.color }}" {% if lv.code == level.code %}aria-current="page"{% endif %}><span class="level-chip" style="background: {{ lv.color }}"></span>{{ lv.name }}</a>
+  {% endfor %}
+</nav>
+<div class="callout" style="border-color: {{ level.color }}"><strong>{{ level.name }}.</strong> {{ level.summary }}</div>
+
+<div class="builder" id="builder" style="--level: {{ level.color }}" data-editable="{{ can_edit|yesno:'true,false' }}">
+  <aside class="card palette">
+    <h3>Contacts</h3>
+    <p class="muted" style="font-size:.88rem">Drag a contact onto a box to have that person call them, or between boxes to set the order. Or select a box and press <strong>+</strong>.</p>
+    <input type="search" id="palette-filter" placeholder="Filter contacts" aria-label="Filter contacts">
+    <div id="palette"></div>
+    <p><a href="{% url 'plans:contacts' plan.pk %}">+ Add or edit contacts</a></p>
+  </aside>
+  <section>
+    <div class="card">
+      <div class="card-head">
+        <h2>Who calls whom</h2>
+        <div class="actions">
+          <span class="save-state" id="save-state" role="status"></span>
+          {% if can_edit %}<button class="btn btn-primary" id="save-btn" type="button">Save flowchart</button>{% endif %}
+        </div>
+      </div>
+      <div class="tree-canvas" id="tree-canvas"></div>
+      {% if can_edit %}
+      <div class="actions" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem">
+        <form method="post" action="{% url 'plans:calltree_seed' plan.pk level.code %}" class="inline-form" onsubmit="return confirm('Replace this flowchart with the template starter?')">{% csrf_token %}<button class="btn btn-sm" type="submit">Start from template</button></form>
+        {% for other in other_levels %}
+        <form method="post" action="{% url 'plans:calltree_seed' plan.pk level.code %}" class="inline-form" onsubmit="return confirm('Replace this flowchart with a copy of {{ other.short }}?')">{% csrf_token %}<input type="hidden" name="from_level" value="{{ other.code }}"><button class="btn btn-sm" type="submit">Copy from {{ other.short }}</button></form>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>As printed</h2><a class="btn btn-sm" href="{% url 'plans:calltree_svg' plan.pk level.code %}" target="_blank" rel="noopener">Open SVG</a></div>
+      <div class="preview" id="preview" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+{{ contacts_json|json_script:"contacts-data" }}
+{{ tree_json|json_script:"tree-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+window.DAMREADY = {
+  apiUrl: "{% url 'plans:calltree_api' plan.pk level.code %}",
+  svgUrl: "{% url 'plans:calltree_svg' plan.pk level.code %}",
+  csrf: "{{ csrf_token }}",
+  levelName: "{{ level.name|escapejs }}",
+};
+</script>
+<script src="{% static 'js/calltree.js' %}" defer></script>
+{% endblock %}

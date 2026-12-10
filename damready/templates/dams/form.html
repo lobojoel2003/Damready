@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><p>Responders read these details in the plan. Directions and a short description matter most.</p></div></div>
+<form method="post" class="card">{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <div class="actions"><button class="btn btn-primary" type="submit">Save</button>{% if dam %}<a class="btn" href="{% url 'dams:detail' dam.pk %}">Cancel</a>{% endif %}</div>
+</form>
+{% endblock %}

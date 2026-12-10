@@ -1,0 +1,11 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <p>By signing, each party confirms that it has reviewed this Emergency Action Plan for {{ dam.name }}, agrees with the responsibilities assigned to it, and holds a current copy.</p>
+  <table class="sig">
+    <tr><th style="width:34%">Party</th><th style="width:28%">Name and title</th><th style="width:24%">Signature</th><th>Date</th></tr>
+    <tr><td><strong>Dam owner</strong><br><span class="muted">{{ dam.owner_name|default:dam.organization.name }}</span></td><td></td><td></td><td></td></tr>
+    {% for party in responsibilities %}{% if party.category != "owner" %}
+    <tr><td><strong>{{ party.party }}</strong></td><td></td><td></td><td></td></tr>
+    {% endif %}{% endfor %}
+  </table>
+</section>

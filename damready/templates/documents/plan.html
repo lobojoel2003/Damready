@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ template.title }}: {{ dam.name }}</title>
+<meta name="author" content="{{ dam.organization }}">
+<meta name="generator" content="Damready {{ build_info.label }}">
+<style>
+@page {
+  size: Letter;
+  margin: 0.8in 0.7in 0.8in 0.7in;
+  @top-left { content: "{{ dam.name|escapejs }} · {{ template.title|escapejs }}"; font: 7.5pt "DejaVu Sans", sans-serif; color: #64748b; }
+  @top-right { content: "{% if plan.version %}Revision {{ plan.version }}{% if plan.effective_date %} · effective {{ plan.effective_date|date:'M j, Y' }}{% endif %}{% else %}DRAFT — not yet published{% endif %}"; font: 7.5pt "DejaVu Sans", sans-serif; color: #64748b; }
+  @bottom-left { content: "Printed {{ generated_at|date:'M j, Y' }} · In an emergency call 911"; font: 7.5pt "DejaVu Sans", sans-serif; color: #64748b; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt "DejaVu Sans", sans-serif; color: #64748b; }
+}
+@page :first { @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } }
+@page flowchart { size: Letter landscape; margin: 0.6in 0.6in 0.7in; }
+{% include "documents/print.css" %}
+</style>
+</head>
+<body>
+{% for section in sections %}
+  {% with "documents/blocks/"|add:section.block|add:".html" as block_template %}{% include block_template %}{% endwith %}
+{% endfor %}
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card">
+    <h1>Create an account</h1>
+    <p class="muted">One account per dam owner. You can invite others to help later.</p>
+    <form method="post">{% csrf_token %}
+      {% include "partials/form_fields.html" with grid_class="stack" %}
+      <button class="btn btn-primary" type="submit">Create account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

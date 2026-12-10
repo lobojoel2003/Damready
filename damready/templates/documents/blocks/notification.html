@@ -1,0 +1,11 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <p>Once the emergency level is decided, make the calls on that level's flowchart in the order shown. The full directory with alternate numbers is in the appendix. Say who you are, where the dam is, what you see, and what level you have declared. Use the messages below as a script.</p>
+  {% for item in levels %}
+    <h2><span class="lvl" style="background: {{ item.level.color }}; padding: 1pt 5pt; border-radius: 3pt">{{ item.level.short }}</span> {{ item.level.name }}</h2>
+    <div class="callout" style="border-color: {{ item.level.color }}">
+      “This is <em>[your name]</em> at {{ dam.name }}{% if dam.river %} on {{ dam.river }}{% endif %}, {{ dam.county }}{% if dam.county %} County{% endif %}. We have a <strong>{{ item.level.name }}</strong> at the dam. <em>[Describe what you see.]</em>
+      {% if forloop.last %}The dam is failing or about to fail. Evacuate the flood area downstream now, including {{ dam.nearest_city|default:"the areas shown on the inundation map" }}.{% elif forloop.counter == 2 %}Please be ready to warn and evacuate people downstream. I will call back within 30 minutes or sooner if it gets worse.{% else %}No evacuation is needed now. I will call back if conditions change.{% endif %} I can be reached at <em>[call-back number]</em>.”
+    </div>
+  {% endfor %}
+</section>

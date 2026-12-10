@@ -1,0 +1,20 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <h2>Annual review record</h2>
+  <table>
+    <tr><th>Date</th><th>Reviewed by</th><th>Contacts verified</th><th>Maps current</th><th>Changes made</th><th>Sent to the state</th></tr>
+    {% for r in reviews %}<tr><td class="nowrap">{{ r.reviewed_on|date:"M j, Y" }}</td><td>{{ r.reviewed_by }}</td><td>{{ r.contacts_verified|yesno:"Yes,No" }}</td><td>{{ r.maps_current|yesno:"Yes,No" }}</td><td>{{ r.changes_made|default:"None" }}</td><td>{{ r.submitted_to_agency_on|date:"M j, Y"|default:"—" }}</td></tr>{% endfor %}
+    <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <h2>Contact verification record</h2>
+  <table>
+    <tr><th>Contact</th><th>Phone confirmed</th><th>Confirmed on</th><th>How</th></tr>
+    {% for row in confirmations %}<tr><td>{{ row.contact.name }}{% if row.contact.agency %}<br><span class="muted small">{{ row.contact.agency }}</span>{% endif %}</td><td class="phone">{{ row.contact.phone_primary }}</td><td>{{ row.latest.responded_at|date:"M j, Y"|default:"Not yet confirmed" }}</td><td class="small">{% if row.latest %}{% if row.latest.confirmed_by %}By phone with the owner{% else %}{{ row.latest.get_status_display }} by the contact{% endif %}{% endif %}</td></tr>{% endfor %}
+  </table>
+  <h2>Exercise log</h2>
+  <table>
+    <tr><th>Date</th><th>Type</th><th>Participants</th><th>Findings and follow-up</th></tr>
+    {% for ex in exercises %}<tr><td class="nowrap">{% if ex.status == "completed" %}{{ ex.conducted_on|date:"M j, Y" }}{% else %}{{ ex.scheduled_for|date:"M j, Y" }}<br><span class="muted small">scheduled</span>{% endif %}</td><td>{{ ex.get_kind_display }}</td><td class="small">{{ ex.participants|linebreaksbr }}</td><td class="small">{{ ex.findings }}{% if ex.follow_up %}<br><em>Follow-up:</em> {{ ex.follow_up }}{% endif %}</td></tr>{% endfor %}
+    <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+  </table>
+</section>

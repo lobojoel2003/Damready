@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log exercise{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<form method="post" class="card">{% csrf_token %}
+  <h2>Log the {{ exercise.get_kind_display|lower }} scheduled for {{ exercise.scheduled_for|date:"M j, Y" }}</h2>
+  <p class="muted">Record who took part, what was practised, and what to change. This log is what an inspector checks.</p>
+  {% include "partials/form_fields.html" %}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Save to log</button>
+    <a class="btn" href="{% url 'upkeep:overview' plan.pk %}">Back</a>
+    <button class="btn btn-danger" type="submit" name="cancel" value="1" formnovalidate>Cancel this exercise</button>
+  </div>
+</form>
+{% endblock %}

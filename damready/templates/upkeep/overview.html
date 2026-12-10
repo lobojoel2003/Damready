@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Upkeep{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<div class="callout">
+  <strong>What inspectors look for:</strong> phone numbers confirmed in the last {{ plan.template.contact_verification_months }} months,
+  {% for r in requirements %}{{ r.label|lower }} (every {{ r.every_years }} year{{ r.every_years|pluralize }}){% if not forloop.last %}, {% endif %}{% endfor %},
+  and a record of the annual review. Damready emails each contact once a year and schedules exercises once the plan is published.
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Contact confirmations</h2>
+    {% if can_edit %}<form method="post" action="{% url 'upkeep:request_all' plan.pk %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm">Ask everyone who is due</button></form>{% endif %}
+  </div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Contact</th><th>Phone on file</th><th>Last confirmed</th><th>Latest request</th><th></th></tr></thead>
+    <tbody>
+    {% for row in contacts %}{% with c=row.contact latest=row.latest %}
+      <tr>
+        <td><strong>{{ c.name }}</strong><br><span class="muted">{{ c.get_category_display }}{% if c.agency %} · {{ c.agency }}{% endif %}</span></td>
+        <td><span class="phone">{{ c.phone_primary }}</span>{% if c.email %}<br><span class="muted">{{ c.email }}</span>{% else %}<br><span class="badge warn">No email: confirm by phone</span>{% endif %}</td>
+        <td class="nowrap">{% if c.last_confirmed_at %}<span class="badge {% if c.is_confirmation_due %}warn{% else %}ok{% endif %}">{{ c.last_confirmed_at|date:"M j, Y" }}</span>{% else %}<span class="badge bad">Never</span>{% endif %}</td>
+        <td>{% if latest %}{{ latest.get_status_display }}<br><span class="muted">{{ latest.responded_at|default:latest.created_at|date:"M j, Y" }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="nowrap">{% if can_edit %}
+          <form method="post" action="{% url 'upkeep:contact_request' plan.pk c.pk %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm" {% if not c.email %}disabled title="No email address"{% endif %}>Email request</button></form>
+          <form method="post" action="{% url 'upkeep:contact_confirmed' plan.pk c.pk %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm">Confirmed by phone</button></form>
+        {% endif %}</td>
+      </tr>
+    {% endwith %}{% empty %}
+      <tr><td colspan="5" class="empty">Add contacts to the flowcharts first.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="grid grid-2" style="margin-top:1.25rem">
+  <section class="card">
+    <h2>Drills and exercises</h2>
+    <h3 class="muted" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em">Scheduled</h3>
+    <ul class="checklist">
+      {% for ex in upcoming %}
+      <li class="{% if ex.is_overdue %}todo{% endif %}"><span class="icon">{% if ex.is_overdue %}!{% else %}•{% endif %}</span>
+        <div style="flex:1"><span class="label">{{ ex.get_kind_display }}</span> · {{ ex.scheduled_for|date:"M j, Y" }} {% if ex.is_overdue %}<span class="badge bad">Overdue</span>{% endif %}{% if ex.auto_scheduled %} <span class="badge info">Auto</span>{% endif %}
+          <div class="detail">{{ ex.scenario|default:"" }}{% if ex.location %} · {{ ex.location }}{% endif %}</div></div>
+        {% if can_edit %}<a class="btn btn-sm btn-primary" href="{% url 'upkeep:exercise_log' plan.pk ex.pk %}">Log it</a>{% endif %}
+      </li>
+      {% empty %}<li class="muted">Nothing scheduled.</li>{% endfor %}
+    </ul>
+    {% if schedule_form %}
+    <details style="margin-top:1rem"><summary class="btn btn-sm">Schedule an exercise</summary>
+      <form method="post" action="{% url 'upkeep:exercise_schedule' plan.pk %}" style="margin-top:1rem">{% csrf_token %}{% with form=schedule_form %}{% include "partials/form_fields.html" %}{% endwith %}<button class="btn btn-primary">Schedule</button></form>
+    </details>
+    {% endif %}
+    <h3 class="muted" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin-top:1.4rem">Log</h3>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Date</th><th>Type</th><th>Participants</th><th>Findings</th></tr></thead>
+      <tbody>{% for ex in history %}<tr><td class="nowrap">{{ ex.conducted_on|date:"M j, Y" }}</td><td>{{ ex.get_kind_display }}</td><td>{{ ex.participants|linebreaksbr|truncatewords_html:20 }}</td><td>{{ ex.findings|truncatewords:25 }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No exercises logged yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>Annual reviews</h2>
+    <ul class="checklist">
+      {% for r in reviews %}<li class="ok"><span class="icon">✓</span><div><span class="label">{{ r.reviewed_on|date:"M j, Y" }} · {{ r.reviewed_by }}</span>
+        <div class="detail">{% if r.contacts_verified %}Contacts verified. {% endif %}{% if r.maps_current %}Maps current. {% endif %}{{ r.changes_made|default:"No changes." }}{% if r.submitted_to_agency_on %} Sent to the state {{ r.submitted_to_agency_on|date:"M j, Y" }}.{% endif %}</div></div></li>
+      {% empty %}<li class="muted">No review recorded yet.</li>{% endfor %}
+    </ul>
+    {% if review_form %}
+    <details style="margin-top:1rem" {% if not reviews %}open{% endif %}><summary class="btn btn-sm">Record this year's review</summary>
+      <form method="post" action="{% url 'upkeep:review_new' plan.pk %}" style="margin-top:1rem">{% csrf_token %}{% with form=review_form %}{% include "partials/form_fields.html" %}{% endwith %}<button class="btn btn-primary">Save review</button></form>
+    </details>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

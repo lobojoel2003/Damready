@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Confirm your contact details{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="card">
+    <div class="eyebrow">Yearly check for {{ organization }}</div>
+    <h1>Is this still the best way to reach you in an emergency?</h1>
+    <p>{{ organization }} lists you as <strong>{{ contact.get_category_display|lower }}</strong>{% if contact.agency %} ({{ contact.agency }}){% endif %} in the Emergency Action Plan for {% for d in dams %}<strong>{{ d }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}. If the dam is in trouble, they will call you at:</p>
+    <dl class="kv" style="font-size:1.1rem;margin:1rem 0 1.5rem">
+      <dt>Name</dt><dd>{{ contact.name }}</dd>
+      <dt>Phone</dt><dd class="phone">{{ contact.phone_primary }}</dd>
+      {% if contact.phone_secondary %}<dt>Alternate</dt><dd class="phone">{{ contact.phone_secondary }}</dd>{% endif %}
+    </dl>
+    <form method="post">{% csrf_token %}<button class="btn btn-primary btn-lg" name="confirm" value="1" type="submit">Yes, this is correct</button></form>
+  </div>
+  <div class="card">
+    <h2>Something changed?</h2>
+    <form method="post">{% csrf_token %}
+      {% include "partials/form_fields.html" with grid_class="stack" %}
+      <button class="btn btn-dark" type="submit">Send updated details</button>
+    </form>
+  </div>
+  <p class="muted" style="font-size:.88rem">This link was sent by Damready on behalf of {{ organization }} and expires {{ confirmation.expires_at|date:"M j, Y" }}.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+# Wisconsin Emergency Action Plan template.
+#
+# Extends the FEMA P-64 structure with Wisconsin's regulator and rules.
+# review_status is "unverified" until a maintainer has compared section order,
+# headings and forms against the official DNR template linked below. See
+# docs/state-templates.md for how to verify and update a state file.
+
+extends: FEMA
+code: WI
+name: Wisconsin (DNR)
+state: WI
+title: Emergency Action Plan
+agency:
+  name: Wisconsin Department of Natural Resources, Dam Safety Program
+  short: WI DNR Dam Safety
+regulation: Wis. Admin. Code ch. NR 333
+source:
+  title: Wisconsin DNR Emergency Action Plan template
+  url: https://dnr.wisconsin.gov/sites/default/files/topic/Dams/documents/EAPTemplate.pdf
+review_status: unverified
+review_note: >-
+  Follows the FEMA P-64 layout with Wisconsin DNR as the reviewing agency.
+  Before you submit, compare it with the DNR template (linked) and ask your
+  DNR dam safety engineer about any Wisconsin-specific forms.

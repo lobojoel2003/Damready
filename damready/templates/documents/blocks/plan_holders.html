@@ -1,0 +1,9 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <table>
+    <tr><th>Holder</th><th>Organization</th><th>Copy kept at</th><th>Copies</th><th>Revision held</th><th>Date provided</th></tr>
+    {% for h in holders %}<tr><td>{{ h.name }}</td><td>{{ h.organization }}</td><td>{{ h.location }}</td><td>{{ h.copies }}</td><td>{{ h.revision_held|default:"" }}</td><td>{{ h.provided_on|date:"M j, Y"|default:"" }}</td></tr>{% endfor %}
+    <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+</section>

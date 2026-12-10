@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Plan holders{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<div class="split">
+  <section class="card">
+    <h2>Plan holders</h2>
+    <p class="muted">Everyone who keeps a copy. After each revision, send them the new PDF and record the date.</p>
+    <table class="data">
+      <thead><tr><th>Holder</th><th>Copy kept at</th><th>Copies</th><th>Provided</th><th>Revision</th><th></th></tr></thead>
+      <tbody>
+      {% for h in plan.holders.all %}
+        <tr><td><strong>{{ h.name }}</strong><br><span class="muted">{{ h.organization }}</span></td><td>{{ h.location|default:"—" }}</td><td>{{ h.copies }}</td><td>{{ h.provided_on|default:"—" }}</td>
+          <td>{% if h.revision_held %}<span class="badge {% if h.revision_held == plan.version %}ok{% else %}warn{% endif %}">Rev {{ h.revision_held }}</span>{% else %}<span class="badge warn">Needs current copy</span>{% endif %}</td>
+          <td>{% if can_edit %}<form method="post" class="inline-form">{% csrf_token %}<button class="btn btn-sm btn-danger" name="delete" value="{{ h.pk }}">Remove</button></form>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="empty">No plan holders yet. Most plans go to county emergency management, 911 dispatch, the state dam safety program and the dam operator.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% if form %}<aside><form method="post" class="card">{% csrf_token %}<h2>Add a holder</h2>{% include "partials/form_fields.html" with grid_class="stack" %}<button class="btn btn-primary">Add</button></form></aside>{% endif %}
+</div>
+{% endblock %}

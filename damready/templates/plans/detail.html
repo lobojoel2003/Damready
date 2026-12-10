@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ dam.name }} plan{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+{% if template.review_status == "unverified" %}
+<div class="callout warn"><strong>{{ template.name }}:</strong> {{ template.review_note }}{% if template.source.url %} <a href="{{ template.source.url }}" target="_blank" rel="noopener">Official template</a>.{% endif %}</div>
+{% endif %}
+<div class="split">
+  <div>
+    <section class="card">
+      <div class="card-head">
+        <h2>Readiness</h2>
+        <div class="score" style="--pct: {{ score }}"><span>{{ score }}%</span></div>
+      </div>
+      <h3 class="muted" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em">Write the plan</h3>
+      <ul class="checklist">
+        {% for check in checks %}{% if check.group == "build" %}
+        <li class="{% if check.ok %}ok{% else %}todo{% endif %}"><span class="icon">{% if check.ok %}✓{% else %}!{% endif %}</span>
+          <div><a class="label" href="{{ check.url }}">{{ check.label }}</a><div class="detail">{{ check.detail }}</div></div></li>
+        {% endif %}{% endfor %}
+      </ul>
+      <h3 class="muted" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin-top:1.2rem">Keep it current</h3>
+      <ul class="checklist">
+        {% for check in checks %}{% if check.group == "upkeep" %}
+        <li class="{% if check.ok %}ok{% else %}todo{% endif %}"><span class="icon">{% if check.ok %}✓{% else %}!{% endif %}</span>
+          <div><a class="label" href="{{ check.url }}">{{ check.label }}</a><div class="detail">{{ check.detail }}</div></div></li>
+        {% endif %}{% endfor %}
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Emergency levels</h2>
+      <div class="grid grid-3">
+        {% for item in levels %}
+        <a class="card level-card" style="--level: {{ item.level.color }}; text-decoration:none; margin:0" href="{% url 'plans:calltree' plan.pk item.level.code %}">
+          <h3>{{ item.level.name }}</h3>
+          <p class="muted" style="font-size:.9rem">{{ item.level.summary }}</p>
+          <span class="badge {% if item.count >= 2 %}ok{% else %}warn{% endif %}">{{ item.count }} contact{{ item.count|pluralize }} in flowchart</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <aside>
+    <section class="card">
+      <h2>Documents</h2>
+      <p class="muted">Both are generated from the current data, in the {{ template.name }} format.</p>
+      <div class="actions" style="flex-direction:column;align-items:stretch">
+        <a class="btn btn-dark" href="{% url 'documents:plan_pdf' plan.pk %}" target="_blank" rel="noopener">Full Emergency Action Plan</a>
+        <a class="btn" href="{% url 'documents:field_card' plan.pk %}" target="_blank" rel="noopener">One-page field card for the truck</a>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Plan</h2>
+      <dl class="kv">
+        <dt>Template</dt><dd>{{ template.name }}</dd>
+        <dt>Agency</dt><dd>{{ template.agency_short }}</dd>
+        {% if template.regulation %}<dt>Rule</dt><dd>{{ template.regulation }}</dd>{% endif %}
+        <dt>Revision</dt><dd>{{ plan.version_label }}</dd>
+        <dt>Effective</dt><dd>{{ plan.effective_date|default:"Not published" }}</dd>
+        <dt>Prepared by</dt><dd>{{ plan.prepared_by|default:"—" }}</dd>
+      </dl>
+    </section>
+    {% if revisions %}
+    <section class="card">
+      <h2>Recent revisions</h2>
+      <ul class="checklist">{% for rev in revisions %}<li><div><a class="label" href="{% url 'documents:revision_pdf' plan.pk rev.version %}">Revision {{ rev.version }}</a><div class="detail">{{ rev.revised_on }} · {{ rev.summary|truncatechars:80 }}</div></div></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

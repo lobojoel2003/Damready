@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load static humanize %}
+{% block title %}Add a dam{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ organization }}</div>
+    <h1>Find your dam</h1>
+    <p>Search the National Inventory of Dams by name, NID ID, county, river or owner. Damready fills in the details for you.</p>
+  </div>
+  <a class="btn" href="{% url 'dams:manual' %}">Enter a dam by hand</a>
+</div>
+<div class="card">
+  {% if not nid_count %}
+    <div class="callout warn"><strong>The National Inventory of Dams has not been loaded on this server.</strong> An administrator can run <code>python manage.py import_nid --download</code>, or you can enter the dam by hand.</div>
+  {% else %}
+    <p class="muted">{{ nid_count|intcomma }} dams loaded.</p>
+  {% endif %}
+  <form id="nid-search" class="form-grid" role="search" onsubmit="return false">
+    <div class="field" style="grid-column: span 2"><label for="q">Dam name or NID ID</label><input id="q" type="search" name="q" placeholder="e.g. Willow Creek or WI00123" autocomplete="off" autofocus></div>
+    <div class="field"><label for="state">State</label><input id="state" type="text" name="state" maxlength="2" value="{{ state }}" style="text-transform:uppercase"></div>
+  </form>
+  <div class="table-wrap">
+    <table class="data" id="results" aria-live="polite">
+      <thead><tr><th>Dam</th><th>NID ID</th><th>Location</th><th>Hazard</th><th>Height</th><th>EAP on record</th><th></th></tr></thead>
+      <tbody><tr><td colspan="7" class="muted">Type at least two letters to search.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<form id="claim" method="post" action="{% url 'dams:claim' %}" class="hidden">{% csrf_token %}<input type="hidden" name="nid_id"></form>
+{% endblock %}
+{% block scripts %}
+<script>
+window.DAMREADY = { searchUrl: "{% url 'dams:nid_search' %}" };
+</script>
+<script src="{% static 'js/nid-search.js' %}" defer></script>
+{% endblock %}

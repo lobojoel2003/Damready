@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Contacts{% endblock %}
+{% block plan_header %}{% include "partials/plan_header.html" %}{% endblock %}
+{% block content %}
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h2>Contact directory</h2><span class="muted">{{ rows|length }} contact{{ rows|length|pluralize }}</span></div>
+    <p class="muted">Shared by all of {{ plan.organization }}'s plans. Drag them into the flowcharts; each person gets a yearly link to confirm their number.</p>
+    <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>Confirmed</th><th></th></tr></thead>
+      <tbody>
+      {% for row in rows %}{% with c=row.contact %}
+        <tr>
+          <td><strong>{{ c.name }}</strong>{% if c.title or c.agency %}<br><span class="muted">{{ c.title }}{% if c.title and c.agency %}, {% endif %}{{ c.agency }}</span>{% endif %}</td>
+          <td>{{ c.get_category_display }}{% if row.in_plan %}<br><span class="badge info">In flowchart</span>{% endif %}</td>
+          <td><span class="phone">{{ c.phone_primary }}</span>{% if c.phone_secondary %}<br><span class="muted">alt {{ c.phone_secondary }}</span>{% endif %}{% if c.available_24h %}<br><span class="badge ok">24 h</span>{% endif %}</td>
+          <td class="nowrap">{% if c.last_confirmed_at %}{% if c.is_confirmation_due %}<span class="badge warn">{{ c.last_confirmed_at|date:"M Y" }}</span>{% else %}<span class="badge ok">{{ c.last_confirmed_at|date:"M j, Y" }}</span>{% endif %}{% else %}<span class="badge warn">Never</span>{% endif %}</td>
+          <td>{% if can_edit %}<a class="btn btn-sm" href="{% url 'plans:contact_edit' plan.pk c.pk %}">Edit</a>{% endif %}</td>
+        </tr>
+      {% endwith %}{% empty %}
+        <tr><td colspan="5" class="empty">No contacts yet. Start with the dam owner, 911 or county dispatch, county emergency management and your state dam safety engineer.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% if form %}
+  <aside>
+    <form method="post" class="card">{% csrf_token %}
+      <h2>Add a contact</h2>
+      {% include "partials/form_fields.html" with grid_class="stack" %}
+      <button class="btn btn-primary" type="submit">Add contact</button>
+    </form>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

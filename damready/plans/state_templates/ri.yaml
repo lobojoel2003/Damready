@@ -1,0 +1,25 @@
+# Rhode Island Emergency Action Plan template.
+#
+# Extends the FEMA P-64 structure with Rhode Island's regulator and rules.
+# review_status is "unverified" until a maintainer has compared section order,
+# headings and forms against the official August 2025 RIDEM template linked
+# below. See docs/state-templates.md for how to verify and update a state file.
+
+extends: FEMA
+code: RI
+name: Rhode Island (RIDEM)
+state: RI
+title: Emergency Action Plan
+agency:
+  name: Rhode Island Department of Environmental Management, Dam Safety Program
+  short: RIDEM Dam Safety
+regulation: 250-RICR-130-05-1, Dam Safety
+source:
+  title: RIDEM Dam Emergency Action Plan template (August 2025)
+  url: https://riema.ri.gov/sites/g/files/xkgbur1196/files/2025-08/RIDEM_Dam%20EAP%20Template_Aug%202025.pdf
+review_status: unverified
+review_note: >-
+  Follows the FEMA P-64 layout with RIDEM as the reviewing agency. Before you
+  submit, compare it with the August 2025 RIDEM template (linked) and include
+  the Rhode Island Emergency Management Agency in your notification
+  flowcharts if your local emergency manager asks you to.

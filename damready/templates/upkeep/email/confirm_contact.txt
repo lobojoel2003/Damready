@@ -1,0 +1,15 @@
+Hello {{ contact.name }},
+
+{{ organization }} lists you in the Emergency Action Plan for {{ dams|join:", " }}. If the dam is in trouble, they will call you at:
+
+  {{ contact.phone_primary }}{% if contact.phone_secondary %} (alternate {{ contact.phone_secondary }}){% endif %}
+
+Once a year we ask every contact to confirm their details. It takes ten seconds:
+
+  {{ url }}
+
+The link works for {{ valid_days }} days. If you are no longer the right person, open the link and say so in the note.
+
+Thank you for helping keep the people downstream safe.
+
+— Damready, on behalf of {{ organization }}

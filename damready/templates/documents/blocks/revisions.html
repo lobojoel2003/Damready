@@ -1,0 +1,9 @@
+<section class="page">
+  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+  <table>
+    <tr><th>Revision</th><th>Date</th><th>Description of changes</th><th>Revised by</th></tr>
+    {% for r in revisions %}<tr><td>{{ r.version }}</td><td class="nowrap">{{ r.revised_on|date:"M j, Y" }}</td><td>{{ r.summary }}</td><td>{{ r.revised_by|default:"" }}</td></tr>{% endfor %}
+    <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+  </table>
+</section>

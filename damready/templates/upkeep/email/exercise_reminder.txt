@@ -1,0 +1,9 @@
+{% if overdue %}The {{ exercise.get_kind_display|lower }} for {{ plan.dam }} was scheduled for {{ exercise.scheduled_for|date:"F j, Y" }} and has not been logged.{% else %}Reminder: the {{ exercise.get_kind_display|lower }} for {{ plan.dam }} is on {{ exercise.scheduled_for|date:"l, F j, Y" }}.{% endif %}
+
+{% if exercise.scenario %}{{ exercise.scenario }}
+{% endif %}
+State dam safety inspectors check that the plan is exercised every year. After the exercise, log who took part and what you learned:
+
+  {{ url }}
+
+— Damready

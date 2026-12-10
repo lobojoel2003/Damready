@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My dams{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{% for org in organizations %}{{ org }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+    <h1>My dams</h1>
+    <p>Readiness of each plan: what is left to write, and what needs doing this year.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'dams:new' %}">+ Add a dam</a>
+</div>
+{% for row in rows %}
+<article class="card">
+  <div class="plan-card">
+    <div class="score" style="--pct: {{ row.score }}" title="{{ row.score }}% ready"><span>{{ row.score }}%</span></div>
+    <div>
+      <h2><a href="{% url 'plans:detail' row.plan.pk %}">{{ row.plan.dam.name }}</a></h2>
+      <div class="muted">{% if row.plan.dam.nid_id %}NID {{ row.plan.dam.nid_id }} · {% endif %}{{ row.plan.dam.county }}{% if row.plan.dam.county %} County, {% endif %}{{ row.plan.dam.state }} · <span class="badge hazard-{{ row.plan.dam.hazard_class }}">{{ row.plan.dam.get_hazard_class_display }} hazard</span> · {{ row.plan.version_label }}</div>
+      {% if row.todo %}
+        <ul class="todo-list">{% for check in row.todo %}<li><a class="badge {% if check.group == 'upkeep' %}warn{% else %}info{% endif %}" href="{{ check.url }}">{{ check.label }}: {{ check.detail }}</a></li>{% endfor %}</ul>
+      {% else %}
+        <ul class="todo-list"><li><span class="badge ok">Ready and current</span></li></ul>
+      {% endif %}
+    </div>
+    <div class="actions">
+      <a class="btn" href="{% url 'documents:field_card' row.plan.pk %}" target="_blank" rel="noopener">Field card</a>
+      <a class="btn btn-dark" href="{% url 'plans:detail' row.plan.pk %}">Open plan</a>
+    </div>
+  </div>
+</article>
+{% empty %}
+<div class="card empty">
+  <h3>No dams yet</h3>
+  <p>Find your dam in the National Inventory of Dams to start its Emergency Action Plan.</p>
+  <a class="btn btn-primary" href="{% url 'dams:new' %}">Add your first dam</a>
+</div>
+{% endfor %}
+{% endblock %}
