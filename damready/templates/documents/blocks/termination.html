@@ -1,6 +1,7 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
   {{ termination|linebreaks }}
+  {% if opts.form %}
   <h2>Follow-up report</h2>
   <table><tr><th style="width:35%">Item</th><th>Record</th></tr>
     <tr><td>Date and time the event was detected</td><td class="blank"></td></tr>
@@ -10,4 +11,5 @@
     <tr><td>Date and time the emergency ended, and who declared it</td><td class="blank"></td></tr>
     <tr><td>Changes needed in this plan</td><td class="blank"></td></tr>
   </table>
+  {% endif %}
 </section>

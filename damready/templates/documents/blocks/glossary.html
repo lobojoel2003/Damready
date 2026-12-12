@@ -1,0 +1,9 @@
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
+  {% if opts.acronyms and template.acronyms %}
+  <h2>Acronyms</h2>
+  <table>{% for a in template.acronyms %}<tr><td style="width:20%"><strong>{{ a.term }}</strong></td><td>{{ a.definition }}</td></tr>{% endfor %}</table>
+  <h2>Glossary</h2>
+  {% endif %}
+  <dl class="glossary">{% for g in template.glossary %}<dt>{{ g.term }}</dt><dd>{{ g.definition }}</dd>{% endfor %}</dl>
+</section>

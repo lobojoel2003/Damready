@@ -1,9 +1,17 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
   <table>
     <tr><th style="width:17%">Role</th><th style="width:31%">Name / agency</th><th style="width:15%">Primary phone</th><th style="width:13%">Alternate</th><th style="width:15%">Email</th><th>Confirmed</th></tr>
     {% for c in contacts %}
     <tr><td>{{ c.get_category_display }}</td><td><strong>{{ c.name }}</strong>{% if c.title or c.agency %}<br><span class="muted small">{{ c.title }}{% if c.title and c.agency %}, {% endif %}{{ c.agency }}</span>{% endif %}</td><td class="phone">{{ c.phone_primary }}{% if c.available_24h %} <span class="small muted">(24 h)</span>{% endif %}</td><td class="phone">{{ c.phone_secondary|default:"" }}</td><td class="small">{{ c.email }}</td><td class="small">{{ c.last_confirmed_at|date:"M j, Y"|default:"—" }}</td></tr>
     {% empty %}<tr><td colspan="6" class="muted">No contacts in this plan yet.</td></tr>{% endfor %}
   </table>
+  {% if opts.agency_numbers and agency_contacts %}
+  <h2>State numbers from the official template</h2>
+  <table>
+    <tr><th style="width:40%">Agency</th><th style="width:22%">Phone</th><th>Notes</th></tr>
+    {% for a in agency_contacts %}<tr><td><strong>{{ a.name }}</strong>{% if a.agency and a.agency != a.name %}<br><span class="muted small">{{ a.agency }}</span>{% endif %}</td><td class="phone">{{ a.phone }}{% if a.phone_secondary %}<br>{{ a.phone_secondary }}{% endif %}</td><td class="small">{{ a.notes|default:"" }}</td></tr>{% endfor %}
+  </table>
+  <p class="small muted">As printed in {{ template.source.title }}. Confirm these numbers during the annual review.</p>
+  {% endif %}
 </section>

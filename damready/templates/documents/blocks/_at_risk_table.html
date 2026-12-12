@@ -1,0 +1,8 @@
+{% if features %}
+<table>
+  <tr><th>#</th><th>Name</th><th>Type</th><th>Physical address or description</th><th>People</th><th>Flood arrives</th><th>Max depth</th><th>Contact information</th>{% if opts.critical_column %}<th>Critical facility (Y/N)</th>{% endif %}</tr>
+  {% for f in features %}
+  <tr><td><span class="num{% if f.is_line %} road{% endif %}">{{ forloop.counter }}</span></td><td><strong>{{ f.name }}</strong>{% if f.notes %}<br><span class="muted small">{{ f.notes }}</span>{% endif %}</td><td>{{ f.get_kind_display }}</td><td>{{ f.address|default:"—" }}</td><td>{{ f.occupants|default:"—" }}</td><td>{% if f.arrival_minutes is not None %}{{ f.arrival_minutes }} min{% else %}—{% endif %}</td><td>{% if f.max_depth_ft is not None %}{{ f.max_depth_ft|floatformat:1 }} ft{% else %}—{% endif %}</td><td>{% if f.contact %}{{ f.contact.name }}<br><span class="phone">{{ f.contact.phone_primary }}</span>{% if f.contact.email %}<br><span class="small">{{ f.contact.email }}</span>{% endif %}{% else %}County emergency management{% endif %}</td>{% if opts.critical_column %}<td>{% if f.kind in critical_kinds %}Y{% else %}N{% endif %}</td>{% endif %}</tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No places have been marked yet.</p>{% endif %}

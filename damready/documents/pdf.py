@@ -11,13 +11,57 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from damready.documents.flowchart import flatten_call_order, flowchart_svg
-from damready.documents.staticmap import render_plan_map
+from damready.documents.staticmap import MapLayers, StaticMap, render_plan_map
 from damready.plans.models import EmergencyActionPlan
 from damready.version import get_build_info
+
+# Options each block accepts in a template's section, with their defaults.
+BLOCK_DEFAULTS: dict[str, dict] = {
+    "detection": {"levels": True, "table": True, "steps": True, "intro": True},
+    "inundation": {"map": True, "scenarios": True, "table": True, "title": ""},
+    "dam_description": {"table": True, "description": True, "directions": True},
+    "contacts": {"agency_numbers": True},
+    "termination": {"form": True},
+    "revisions": {"style": "default"},
+    "plan_holders": {"intro": ""},
+    "responsibilities": {"number_prefix": "", "number_start": 1},
+    "glossary": {"acronyms": False},
+    "at_risk": {"critical_column": False},
+    "text": {"heading_only": False},
+    "form": {"form": ""},
+}
+CRITICAL_KINDS = {"school", "critical"}
 
 
 def _data_uri(png: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+
+
+def section_entries(plan: EmergencyActionPlan) -> list[dict]:
+    """Each template section with its block options resolved and its form or text attached."""
+    template = plan.template
+    entries = []
+    for section in template.sections:
+        opts = {"show_heading": True, **BLOCK_DEFAULTS.get(section.block, {}), **section.options}
+        form = template.form(opts["form"]) if section.block == "form" else {}
+        if form:
+            form["blank_range"] = range(int(form.get("blank_rows", 0)))
+        entries.append(
+            {
+                "section": section,
+                "opts": opts,
+                "text": plan.text_for(section.id) if (section.block == "text" or section.default) else "",
+                "form": form,
+            }
+        )
+    return entries
+
+
+def location_map_image(plan: EmergencyActionPlan) -> str:
+    """A close-up map of the dam site for the location map section."""
+    dam = plan.dam
+    layers = MapLayers(dam=(dam.longitude, dam.latitude), floods=[], points=[], lines=[])
+    return _data_uri(StaticMap(layers, 720, 460).render())
 
 
 def plan_context(plan: EmergencyActionPlan, *, include_maps: bool = True) -> dict:
@@ -49,17 +93,23 @@ def plan_context(plan: EmergencyActionPlan, *, include_maps: bool = True) -> dic
     for contact in contacts:
         latest = contact.confirmations.exclude(responded_at=None).first()
         confirmations.append({"contact": contact, "latest": latest})
-    texts = {section.id: plan.text_for(section.id) for section in template.text_sections}
+    entries = section_entries(plan)
     map_image = _data_uri(render_plan_map(plan, features=features)) if include_maps and maps else None
+    has_location_map = any(e["section"].block == "location_map" for e in entries)
     return {
         "plan": plan,
         "dam": dam,
         "template": template,
+        "entries": entries,
         "sections": template.sections,
-        "flowchart_section": next((s for s in template.sections if s.block == "flowcharts"), None),
+        "flowchart_section": template.section_for_block("flowcharts"),
         "levels": levels,
-        "condition_rows": template.condition_rows(),
+        "guidance_rows": template.guidance_rows(),
         "responsibilities": template.responsibilities,
+        "signatories": template.signatories,
+        "agency_contacts": template.agency_contacts,
+        "critical_kinds": CRITICAL_KINDS,
+        "location_image": location_map_image(plan) if include_maps and has_location_map else None,
         "contacts": contacts,
         "confirmations": confirmations,
         "features": features,
@@ -69,7 +119,6 @@ def plan_context(plan: EmergencyActionPlan, *, include_maps: bool = True) -> dic
         "exercises": plan.exercises.exclude(status="cancelled").order_by("-scheduled_for"),
         "reviews": plan.annual_reviews.all(),
         "revisions": plan.revisions.all(),
-        "texts": texts,
         "termination": plan.termination(),
         "year_ago": year_ago,
         "generated_at": timezone.localtime(),
@@ -86,10 +135,8 @@ def field_card_context(plan: EmergencyActionPlan) -> dict:
         numbered, key=lambda pair: (pair[1].arrival_minutes is None, pair[1].arrival_minutes or 0, pair[0])
     )[:7]
     columns = []
-    rows = template.condition_rows()
-    for index, level in enumerate(template.levels):
-        signs = [f"{row['event']}: {row['cells'][index]}" for row in rows if row["cells"][index]]
-        signs = sorted(signs, key=len)
+    for level in template.levels:
+        signs = sorted(template.signs_for(level.code), key=len)
         columns.append(
             {
                 "level": level,

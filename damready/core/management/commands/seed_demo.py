@@ -171,22 +171,34 @@ class Command(BaseCommand):
 
         for level in plan.template.level_codes:
             calltree.seed_from_template(plan, level)
-        # Level 3: add the sheriff under 911 with a note, and the contractor under the owner at Level 2.
-        tree3 = calltree.serialize_tree(plan, "L3")
-        tree3[0]["children"][0]["children"].append(
-            {
-                "contact": contacts["Juniper County Sheriff"].pk,
-                "note": "Road closures and door-to-door warning",
-                "children": [],
-            }
-        )
-        tree3[0]["children"][0]["note"] = "Call first. Say: the dam is failing."
-        calltree.save_tree(plan, "L3", tree3)
-        tree2 = calltree.serialize_tree(plan, "L2")
-        tree2[0]["children"].append(
-            {"contact": contacts["Ostrowski Excavating"].pk, "note": "Sand, rock and an excavator", "children": []}
-        )
-        calltree.save_tree(plan, "L2", tree2)
+
+        # Personalise the starter flowcharts: notes on the failure chart, and the
+        # contractor called by the owner when a failure is developing.
+        def find(nodes, pk):
+            for node in nodes:
+                if node["contact"] == pk:
+                    return node
+                hit = find(node.get("children", []), pk)
+                if hit:
+                    return hit
+            return None
+
+        tree = calltree.serialize_tree(plan, "imminent")
+        dispatch = find(tree, contacts["Juniper County 911 Dispatch"].pk)
+        if dispatch:
+            dispatch["note"] = "Call first. Say: the dam is failing."
+            sheriff = find(tree, contacts["Juniper County Sheriff"].pk)
+            if sheriff is None:
+                dispatch.setdefault("children", []).append({"contact": contacts["Juniper County Sheriff"].pk})
+                sheriff = dispatch["children"][-1]
+            sheriff["note"] = "Road closures and door-to-door warning"
+        calltree.save_tree(plan, "imminent", tree)
+        tree = calltree.serialize_tree(plan, "potential")
+        if tree and not find(tree, contacts["Ostrowski Excavating"].pk):
+            tree[0]["children"].append(
+                {"contact": contacts["Ostrowski Excavating"].pk, "note": "Sand, rock and an excavator", "children": []}
+            )
+        calltree.save_tree(plan, "potential", tree)
 
         flood = InundationMap.objects.create(
             plan=plan,

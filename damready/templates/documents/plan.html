@@ -20,8 +20,10 @@
 </style>
 </head>
 <body>
-{% for section in sections %}
+{% for entry in entries %}
+  {% with section=entry.section opts=entry.opts text=entry.text form=entry.form %}
   {% with "documents/blocks/"|add:section.block|add:".html" as block_template %}{% include block_template %}{% endwith %}
+  {% endwith %}
 {% endfor %}
 </body>
 </html>

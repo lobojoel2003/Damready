@@ -16,7 +16,7 @@ from damready.upkeep.models import ContactConfirmation, Exercise
 def active_plan(plan, contacts):
     calltree.save_tree(
         plan,
-        "L3",
+        "imminent",
         [
             {
                 "contact": contacts["owner"].pk,
@@ -31,7 +31,7 @@ def active_plan(plan, contacts):
 
 
 def test_only_contacts_in_active_plans_are_due(plan, contacts):
-    calltree.save_tree(plan, "L1", [{"contact": contacts["owner"].pk}])
+    calltree.save_tree(plan, "nonfailure", [{"contact": contacts["owner"].pk}])
     assert list(services.contacts_due_for_confirmation()) == []  # plan is a draft
     plan.status = plan.Status.ACTIVE
     plan.save()
@@ -67,6 +67,8 @@ def test_run_upkeep_emails_and_flags_manual_contacts(active_plan, contacts):
 
 
 def test_run_upkeep_schedules_exercises_once(active_plan):
+    active_plan.template_code = "FEMA"  # annual drill and five-yearly tabletop
+    active_plan.save()
     report = services.run_upkeep()
     assert report.exercises_scheduled == 2  # annual drill + tabletop
     kinds = set(active_plan.exercises.values_list("kind", flat=True))
@@ -206,8 +208,9 @@ def test_schedule_and_log_exercise(client_owner, active_plan):
     assert response.status_code == 302
     exercise.refresh_from_db()
     assert exercise.status == "completed"
-    # logging schedules the next annual drill
-    assert Exercise.objects.filter(plan=active_plan, status="scheduled", kind="drill").exists()
+    # logging schedules the next tabletop Wisconsin requires, five years on
+    following = Exercise.objects.get(plan=active_plan, status="scheduled", kind="tabletop")
+    assert following.scheduled_for.year == today.year + 5
 
 
 def test_cancel_exercise(client_owner, active_plan):

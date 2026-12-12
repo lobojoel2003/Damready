@@ -1,9 +1,24 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
+  {% if opts.style == "sent_to_holders" %}
+  <table>
+    <tr><th style="width:18%">Date of update</th><th>General description of update</th><th style="width:22%">Date sent to EAP holders</th></tr>
+    {% for r in revisions %}<tr><td class="nowrap">{{ r.revised_on|date:"M j, Y" }}</td><td>Revision {{ r.version }}: {{ r.summary }}</td><td></td></tr>{% endfor %}
+    <tr><td class="blank"></td><td></td><td></td></tr><tr><td class="blank"></td><td></td><td></td></tr>
+  </table>
+  {% elif opts.style == "record_of_changes" %}
+  <p>Dam number: {{ dam.state_id|default:dam.nid_id }} · Dam name: {{ dam.name }} · Municipality: {{ dam.nearest_city|default:dam.county }}</p>
+  <table>
+    <tr><th style="width:14%">Date</th><th>Topic of change</th><th style="width:15%">Page number(s)</th><th style="width:24%">Responsible party for change</th></tr>
+    {% for r in revisions %}<tr><td class="nowrap">{{ r.revised_on|date:"M j, Y" }}</td><td>Revision {{ r.version }}: {{ r.summary }}</td><td></td><td>{{ r.revised_by|default:"" }}</td></tr>{% endfor %}
+    <tr><td class="blank"></td><td></td><td></td><td></td><tr><td class="blank"></td><td></td><td></td><td></td></tr>
+  </table>
+  {% else %}
   <table>
     <tr><th>Revision</th><th>Date</th><th>Description of changes</th><th>Revised by</th></tr>
     {% for r in revisions %}<tr><td>{{ r.version }}</td><td class="nowrap">{{ r.revised_on|date:"M j, Y" }}</td><td>{{ r.summary }}</td><td>{{ r.revised_by|default:"" }}</td></tr>{% endfor %}
     <tr><td class="blank"></td><td></td><td></td><td></td></tr>
     <tr><td class="blank"></td><td></td><td></td><td></td></tr>
   </table>
+  {% endif %}
 </section>

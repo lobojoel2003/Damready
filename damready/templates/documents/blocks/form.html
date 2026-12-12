@@ -1,0 +1,18 @@
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
+  {% if form.intro %}<p>{{ form.intro }}</p>{% endif %}
+  <table class="form">
+    <tr>{% for column in form.columns %}<th>{{ column }}</th>{% endfor %}</tr>
+    {% for row in form.rows %}
+      <tr><td class="label">{{ row }}</td>{% for column in form.columns|slice:"1:" %}<td></td>{% endfor %}</tr>
+    {% endfor %}
+    {% for _ in form.blank_range %}<tr>{% for column in form.columns %}<td></td>{% endfor %}</tr>{% endfor %}
+  </table>
+  {% if form.signatures %}
+  <h3>Reviewed and approved by</h3>
+  <table class="sig-lines">
+    <tr><th style="width:50%">Party</th><th>Signature</th><th style="width:16%">Date</th></tr>
+    {% for party in form.signatures %}<tr><td>{{ party }}</td><td></td><td></td></tr>{% endfor %}
+  </table>
+  {% endif %}
+</section>

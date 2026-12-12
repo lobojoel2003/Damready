@@ -151,7 +151,7 @@ class CallTreeNode(models.Model):
     """One box in a call-down flowchart: ``contact`` is called by ``parent``'s contact."""
 
     plan = models.ForeignKey(EmergencyActionPlan, on_delete=models.CASCADE, related_name="call_nodes")
-    level = models.CharField(max_length=10)
+    level = models.CharField(max_length=20, help_text="Severity code: nonfailure, potential or imminent.")
     contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="call_nodes")
     parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True, related_name="children")
     position = models.PositiveIntegerField(default=0)

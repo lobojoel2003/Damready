@@ -1,5 +1,5 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
   <h2>Annual review record</h2>
   <table>
     <tr><th>Date</th><th>Reviewed by</th><th>Contacts verified</th><th>Maps current</th><th>Changes made</th><th>Sent to the state</th></tr>

@@ -22,18 +22,19 @@ li { margin-bottom: 2pt; }
 .callout.danger { border-color: #c8102e; background: #fde8eb; }
 
 /* cover */
-.cover { height: 9.2in; display: flex; flex-direction: column; }
-.cover .band { background: #13294b; color: #fff; padding: 22pt 24pt; border-radius: 6pt; }
+.cover { display: block; page-break-after: always; break-after: page; }
+.cover .band { background: #13294b; color: #fff; padding: 16pt 20pt; border-radius: 6pt; }
 .cover .band .eyebrow { font-size: 9pt; letter-spacing: 1.5pt; text-transform: uppercase; color: #9cc5f5; font-weight: 700; }
-.cover .band h1 { color: #fff; font-size: 30pt; margin: 6pt 0 4pt; border: 0; }
+.cover .band h1 { color: #fff; font-size: 26pt; margin: 6pt 0 4pt; border: 0; }
 .cover .band .dam { font-size: 17pt; color: #dbe7f7; }
-.cover .emergency { margin: 18pt 0; border: 3pt solid #c8102e; border-radius: 6pt; padding: 12pt 16pt; text-align: center; }
+.cover .emergency { margin: 12pt 0; border: 3pt solid #c8102e; border-radius: 6pt; padding: 9pt 14pt; text-align: center; }
 .cover .emergency strong { display: block; font-size: 20pt; color: #c8102e; }
-.cover table { font-size: 9.6pt; }
+.cover table { font-size: 9pt; }
+.cover table td { padding: 3pt 5pt; }
 .cover .levels { display: flex; gap: 8pt; margin-top: 10pt; }
 .cover .levels div { flex: 1; color: #fff; padding: 8pt; border-radius: 4pt; font-size: 8.4pt; }
 .cover .levels strong { display: block; font-size: 10pt; margin-bottom: 2pt; }
-.cover .foot { margin-top: auto; font-size: 8pt; color: #64748b; border-top: 0.6pt solid #cbd5e1; padding-top: 6pt; }
+.cover .foot { margin-top: 14pt; font-size: 8pt; color: #64748b; border-top: 0.6pt solid #cbd5e1; padding-top: 6pt; }
 
 /* table of contents */
 .toc { list-style: none; padding: 0; font-size: 10.5pt; }
@@ -57,3 +58,18 @@ section.flowchart { page: flowchart; page-break-before: always; break-before: pa
 .num { display: inline-block; min-width: 14pt; height: 14pt; line-height: 14pt; border-radius: 7pt; background: #b01228; color: #fff; text-align: center; font-weight: 700; font-size: 7.6pt; }
 .num.road { background: #c85000; }
 .sig td { height: 30pt; }
+
+/* subsections continue on the same page */
+section.sub { margin-top: 10pt; }
+h2.sub-title { font-size: 11.5pt; margin: 12pt 0 6pt; color: #13294b; }
+.toc li.sub { margin-left: 14pt; font-size: 9.6pt; margin-bottom: 3pt; }
+.form td.label { width: 34%; background: #f8fafc; color: #334155; }
+.form td { height: 18pt; }
+.sig-lines td { height: 28pt; }
+.guidance td.lvl { width: 17%; color: #fff; font-weight: 700; text-align: center; vertical-align: middle; }
+.steps { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; }
+.steps td { border: 0.6pt solid #cbd5e1; padding: 5pt 7pt; }
+.steps td.step { width: 30%; background: #13294b; color: #fff; font-weight: 700; }
+.glossary dt { font-weight: 700; margin-top: 5pt; }
+.glossary dd { margin: 1pt 0 0 0; }
+.location-img { width: 100%; border: 0.6pt solid #94a3b8; border-radius: 3pt; margin-bottom: 8pt; }

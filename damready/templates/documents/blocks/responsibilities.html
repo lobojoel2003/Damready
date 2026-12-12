@@ -1,8 +1,8 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
-  <p>Everyone named in the notification flowcharts has a part in this plan. Their general responsibilities are:</p>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
+  {% if not opts.number_prefix %}<p>Everyone named in the notification flowcharts has a part in this plan. Their general responsibilities are:</p>{% endif %}
   {% for party in responsibilities %}
-    <h3>{{ party.party }}</h3>
+    <h3>{% if opts.number_prefix %}{{ opts.number_prefix }}{{ forloop.counter0|add:opts.number_start }} {% endif %}{{ party.party }}</h3>
     <ul>{% for duty in party.duties %}<li>{{ duty }}</li>{% endfor %}</ul>
   {% endfor %}
 </section>

@@ -1,24 +1,418 @@
 # Wisconsin Emergency Action Plan template.
 #
-# Extends the FEMA P-64 structure with Wisconsin's regulator and rules.
-# review_status is "unverified" until a maintainer has compared section order,
-# headings and forms against the official DNR template linked below. See
-# docs/state-templates.md for how to verify and update a state file.
+# Follows the Wisconsin DNR "Emergency Action Plan (EAP)" template, revised
+# March 2026 (34 pages): section order and headings, the emergency levels
+# (numbered with Level 1 as the MOST severe), the guidance table, the level
+# determination chart, the concurrence signatories, the appendices and the
+# 24-hour numbers printed in the template. Checked page by page against the
+# official PDF (link below) on 2026-12-12.
+#
+# Text in [brackets] is for the owner to fill in on the Plan text page.
 
 extends: FEMA
 code: WI
 name: Wisconsin (DNR)
 state: WI
-title: Emergency Action Plan
+title: Emergency Action Plan (EAP)
 agency:
-  name: Wisconsin Department of Natural Resources, Dam Safety Program
+  name: Wisconsin Department of Natural Resources (DNR)
   short: WI DNR Dam Safety
 regulation: Wis. Admin. Code ch. NR 333
+state_id_label: Dam Key Sequence Number (DKSN)
 source:
-  title: Wisconsin DNR Emergency Action Plan template
+  title: Wisconsin DNR Emergency Action Plan (EAP) template, revised March 2026
   url: https://dnr.wisconsin.gov/sites/default/files/topic/Dams/documents/EAPTemplate.pdf
-review_status: unverified
+review_status: verified
 review_note: >-
-  Follows the FEMA P-64 layout with Wisconsin DNR as the reviewing agency.
-  Before you submit, compare it with the DNR template (linked) and ask your
-  DNR dam safety engineer about any Wisconsin-specific forms.
+  Follows the Wisconsin DNR EAP template (revised March 2026): its section
+  order, headings, emergency levels (Level 1 is a dam failure), guidance table
+  and appendices. Send the finished plan to your DNR Water Management Engineer
+  for review and approval.
+
+requirements:
+  contact_verification_months: 12
+  annual_review: true
+  plan_update_years: null
+  exercises:
+    - kind: tabletop
+      every_years: 5
+      label: Meeting with Emergency Management, including tabletop exercise opportunities
+
+# In Wisconsin, Level 1 is the most severe level.
+levels:
+  - code: imminent
+    name: "Level 1: Failure imminent or has happened"
+    short: Level 1
+    color: "#c8102e"
+    summary: Urgent situation where the dam failure appears to be imminent, in progress or has already happened.
+    description: >-
+      Urgent situation where the dam failure appears to be imminent, in
+      progress or has already happened. Save people: evacuate.
+    default_actions:
+      - "Call 911: say the dam is failing or has failed, and give its name and location."
+      - "Save people: get everyone away from the dam and out of the hydraulic shadow area."
+      - Call county emergency management and the State Emergency Hotline, (800) 943-0003, option 1.
+      - Do not return to the dam until responders say it is safe.
+  - code: potential
+    name: "Level 2: Potential failure"
+    short: Level 2
+    color: "#e26a00"
+    summary: Situation that is developing rapidly where there is a high likelihood of potential failure.
+    description: >-
+      Situation that is developing rapidly where there is a high likelihood of
+      potential failure. Save the dam: take protective actions, which may
+      include an evacuation warning. Declare Level 1 if any of these occur:
+      advancing erosion that is threatening the control section; seepage rate
+      increasing; seepage water very cloudy; rapidly enlarging sinkhole.
+    default_actions:
+      - Call 911 and county emergency management, and tell them a potential failure is developing.
+      - "Save the dam: take the protective actions your engineer directs (lower the impoundment, clear the spillway)."
+      - Warn people downstream that they may have to evacuate.
+      - Call the DNR Duty Officer, (608) 576-5358, and your DNR Water Management Engineer.
+      - Declare Level 1 at once if the condition gets worse.
+  - code: nonfailure
+    name: "Level 3: Unusual incident"
+    short: Level 3
+    color: "#d4a106"
+    summary: Unusual incident that is developing slowly and may or may not be associated with a high flow event.
+    description: >-
+      Unusual incident that is developing slowly and may or may not be
+      associated with a high flow event. Monitor. Declare Level 2 if any of
+      these occur: active erosion beginning to occur, with soil beginning to be
+      transported; seepage water no longer clear, with sediment particles
+      observed; gate inoperable with quickly rising water levels; obstruction
+      or potential obstruction of the spillway by debris or a floating bog that
+      could cause the embankment to overtop if not removed.
+    default_actions:
+      - Monitor the dam and record what you see, with photos, times and the water level.
+      - Call the dam owner, the operator and your DNR Water Management Engineer.
+      - Watch for the signs that would make this a Level 2 emergency.
+
+# Level of Emergency Determination Chart.
+response_steps:
+  - {title: "Step 1: Detect incident", text: "Assess the situation."}
+  - {title: "Step 2: Determine emergency level", text: "Level 1: urgent; dam failure appears to be imminent, in progress or has happened. Level 2: potential dam failure situation, rapidly developing. Level 3: unusual event; slowly developing; high water level or flows."}
+  - {title: "Step 3: Notify and communicate", text: "Notify the Level 1, Level 2 or Level 3 list."}
+  - {title: "Step 4: Anticipated actions", text: "Level 1: save people, evacuate. Level 2: save the dam, protective actions (may include an evacuation warning). Level 3: monitor."}
+  - {title: "Step 5: Terminate and follow up", text: ""}
+
+# Guidance for Determining the Emergency Level (Wisconsin DNR).
+conditions:
+  - event: High flow
+    situations:
+      - {level: nonfailure, text: "Impoundment water level at auxiliary spillway crest or auxiliary spillway is flowing with no active erosion"}
+      - {level: potential, text: "Auxiliary spillway flowing with active gully erosion"}
+      - {level: potential, text: "Primary and/or auxiliary spillway flow that could result in flooding of people downstream if the reservoir level continues to rise"}
+      - {level: imminent, text: "Auxiliary spillway flowing with advancing erosion that is threatening the embankment and/or control section"}
+      - {level: imminent, text: "Primary and/or auxiliary spillway flow that is flooding people downstream"}
+  - event: Embankment overtopping
+    situations:
+      - {level: potential, text: "Impoundment water level is 1 foot below the top of the dam"}
+      - {level: imminent, text: "Water from the impoundment is flowing over the top of the dam"}
+  - event: Seepage
+    situations:
+      - {level: nonfailure, text: "New seepage areas on or near the dam"}
+      - {level: potential, text: "New seepage areas with cloudy discharge"}
+      - {level: imminent, text: "Seepage with cloudy discharge; increasing flow rate"}
+  - event: Sinkholes
+    situations:
+      - {level: potential, text: "Observation of new sinkhole in impoundment area or on embankment"}
+      - {level: imminent, text: "Rapidly enlarging sinkhole"}
+  - event: Spillway flow control issues
+    situations:
+      - {level: nonfailure, text: "Gate stuck in open position (flood or non-flood event) resulting in higher-than-expected flow downstream"}
+      - {level: potential, text: "Stoplog/gate stuck or spillway clogged with debris/sediment resulting in significant loss of hydraulic capacity, impoundment at normal level, high flows in river system"}
+      - {level: imminent, text: "Stoplog/gate stuck or spillway clogged with debris/sediment resulting in significant loss of hydraulic capacity, impoundment at elevated level, high flows in river system"}
+      - {level: imminent, text: "Gate or stoplog bay catastrophic failure"}
+      - {level: imminent, text: "Collapsed conduit within embankment"}
+  - event: Cracking of embankment or other structural component
+    situations:
+      - {level: nonfailure, text: "New cracks in the embankment or other structural component greater than ¼-inch wide without seepage"}
+      - {level: potential, text: "Cracks in the embankment or other structural component with seepage"}
+  - event: Movement of embankment or other structural component
+    situations:
+      - {level: potential, text: "Visual movement of the embankment slope or other structural component"}
+      - {level: imminent, text: "Sudden or rapidly proceeding slides of the embankment slopes or other structural component"}
+  - event: Instruments
+    situations:
+      - {level: nonfailure, text: "Instrumentation readings beyond predetermined or normal values"}
+  - event: Security threat
+    situations:
+      - {level: potential, text: "Verified bomb threat that, if carried out, could result in damage to the dam"}
+      - {level: imminent, text: "Detonated bomb that has resulted in damage to the dam or appurtenances"}
+  - event: Sabotage/vandalism
+    situations:
+      - {level: nonfailure, text: "Unauthorized operation of the dam"}
+      - {level: nonfailure, text: "Damage to dam with no impacts to the functioning of the dam"}
+      - {level: potential, text: "Modification to the dam that could adversely impact the function or operation of the dam"}
+      - {level: potential, text: "Damage to dam that has resulted in seepage flow"}
+      - {level: imminent, text: "Damage to dam that has resulted in uncontrolled water release"}
+
+# Concurrence page. 1-5 are typically required for all dams.
+signatories:
+  - {party: "State Dam Safety Engineer, DNR", required: true}
+  - {party: Dam Owner, required: true}
+  - {party: Dam Operator, required: true}
+  - {party: "Head of Law Enforcement, [municipality or county]", required: true}
+  - {party: "Director of Emergency Management, [municipality or county]", required: true}
+  - {party: "Fire Chief, [municipality or county]", required: false}
+  - {party: "Highway Commissioner, [county]", required: false}
+  - {party: "Elected Head of Municipality, [municipality]", required: false}
+  - {party: "Elected Head of County, [county]", required: false}
+
+# Statewide numbers printed in the DNR template (Appendix C and flowcharts).
+agency_contacts:
+  - {name: State Emergency Hotline (State Warning Center), agency: Wisconsin Emergency Management, category: state_ema, phone: "(800) 943-0003", notes: "24 hours. Select option 1; ask for the DNR Duty Officer.", available_24h: true}
+  - {name: DNR Duty Officer, agency: Wisconsin DNR, category: state_dam_safety, phone: "(608) 576-5358", notes: "24 hours.", available_24h: true}
+  - {name: State Dam Safety Engineer, agency: Wisconsin DNR, category: state_dam_safety, phone: "(608) 225-6716", notes: "101 S. Webster St., Madison, WI 53707-7921."}
+  - {name: Diggers Hotline, agency: Diggers Hotline, category: utility, phone: "811", phone_secondary: "(800) 242-8511", notes: "If utility lines are in or near the dam."}
+
+holders_default:
+  - Dam Owner
+  - Dam Operator
+  - Wisconsin DNR Dam Safety
+  - National Weather Service Office
+  - Local Emergency Management
+
+forms:
+  nearby_dams:
+    intro: Distances are measured along the stream, not by road. Add a column for each further upstream dam.
+    columns: ["", Upstream dam, Downstream dam]
+    rows: [Name, Field File Number, Dam Key Seq. No., Location, Owner Name, Contact Name, Contact Phone, Contact Email]
+  communication:
+    columns: [Date, Time, Person Contacted, Method of Contact, Reason for Contact]
+    blank_rows: 14
+  resources:
+    intro: Attach a map of the resources below, to plan routes if roads are closed by high water or other obstructions.
+    columns: [Resource, Provider/Supplier Name, Address, Phone Number / Email Address, "Notes (type of equipment, estimated quantity of material, etc.)"]
+    rows:
+      - Heavy equipment service and rental
+      - Heavy equipment (secondary contact)
+      - Sand and gravel
+      - Concrete
+      - Pumps/Siphons
+      - Diver (if necessary for this dam)
+      - Upstream or additional resources
+
+call_trees:
+  imminent:
+    - category: owner
+      children:
+        - category: operator
+        - category: emergency_911
+          children:
+            - category: law_enforcement
+            - category: local_ema
+              children:
+                - category: state_ema
+                - category: nws
+                - category: downstream
+        - category: state_dam_safety
+        - category: utility
+  potential:
+    - category: owner
+      children:
+        - category: operator
+        - category: emergency_911
+          children:
+            - category: law_enforcement
+            - category: local_ema
+              children:
+                - category: state_ema
+                - category: nws
+                - category: downstream
+        - category: state_dam_safety
+  nonfailure:
+    - category: owner
+      children:
+        - category: operator
+        - category: emergency_911
+          children:
+            - category: law_enforcement
+        - category: state_dam_safety
+
+sections:
+  - {id: cover, title: Emergency Action Plan (EAP), block: cover}
+  - {id: contents, title: TABLE OF CONTENTS, block: toc}
+  - id: location
+    number: "I."
+    title: LOCATION MAP
+    block: location_map
+  - id: concurrence
+    number: "II."
+    title: CONCURRENCE
+    block: signatures
+    default: >-
+      The people listed below are ones who would have authority to authorize
+      the use of resources or take specific action during a dam emergency. By
+      my signature, I acknowledge that I, or my representative, have reviewed
+      this plan for {dam} and concur with the tasks and responsibilities
+      assigned herein for me and my organization.
+  - id: purpose
+    number: "III."
+    title: PURPOSE AND INTENT
+    block: text
+    default: |-
+      The purpose of this Emergency Action Plan (EAP) is to provide the owner and operator of {dam} with a clear plan of action when a dam emergency arises. An emergency is identified as any condition which develops unexpectedly; endangers the structural integrity of the dam; and could result in failure of the dam producing downstream flooding.
+
+      Having and implementing an EAP can reduce the risk of human life loss or injury and minimize property damage during an emergency incident. The EAP provides a description of the dam and the area at risk as well as contact information for all parties involved in responding to or affected by an emergency at the dam. The EAP outlines what actions are required in the event of an emergency.
+
+      A copy of the EAP is kept in a secure location with the dam operator. An extra copy of the EAP can be accessed if immediately needed by [describe how to obtain an extra copy: a location that is not public but is available to emergency responders].
+
+      Definitions of commonly used dam terms are in Appendix A.
+  - {id: description, number: "IV.", title: DESCRIPTION OF DAM, block: dam_description}
+  - {id: impacts, number: "V.", title: POTENTIAL IMPACTS, block: text, options: {heading_only: true}}
+  - id: nearby_dams
+    number: "A."
+    title: NEARBY DAMS
+    block: text
+    subsection: true
+    default: |-
+      Land use in the upstream watershed consists of [forestry/light residential/urban/etc.]. Land use in the downstream stream valley consists of [forestry/light residential/urban/etc.].
+
+      Nearby dams include [upstream dam name], located approximately [#] miles upstream, and [downstream dam name], located approximately [#] miles downstream.
+  - {id: nearby_dams_table, title: Nearby dams, block: form, subsection: true, options: {form: nearby_dams, show_heading: false}}
+  - id: shadow_map
+    number: "B."
+    title: HYDRAULIC SHADOW MAP
+    block: text
+    subsection: true
+    default: >-
+      A hydraulic shadow map provides a picture of the area that would be
+      inundated by a complete failure of the dam. This map helps inform who
+      must be notified and/or evacuated in an emergency. The map can be found
+      on the last page of this document. The hydraulic shadow map was produced
+      by [consultant or person] based on [the Dam Failure Analysis, or the
+      method used to estimate it]. For further information on the method used
+      to produce the map, please contact the DNR State Dam Safety Engineer.
+  - id: affected
+    number: "C."
+    title: AFFECTED PROPERTIES/INFRASTRUCTURE
+    block: text
+    subsection: true
+    default: >-
+      The hydraulic shadow map shows which homes, businesses, roads, and/or
+      other structures will be affected by flooding in case of a dam failure.
+      A list of this infrastructure is in Appendix B, with a street address or
+      location description, Parcel ID (from county land records) and contact
+      information. It includes residential homes; commercial businesses;
+      industrial, manufacturing and storage facilities; other facilities
+      occupied by people (municipal buildings, hospitals, assisted care
+      facilities, campgrounds, schools, churches); bridges, roads, highways
+      and railroads; utility infrastructure within the dam embankment and in
+      the hydraulic shadow; and other sites of concern such as hazardous waste
+      or contaminated sites.
+  - id: critical
+    number: "D."
+    title: CRITICAL FACILITIES
+    block: text
+    subsection: true
+    default: >-
+      The Affected Infrastructure table in Appendix B indicates any
+      infrastructure at risk that local Emergency Management deems to be a
+      Critical Facility: facilities that store hazardous materials; hospitals,
+      nursing homes and housing whose occupants may not be mobile enough to
+      avoid a flood; police and fire stations, equipment storage and emergency
+      operations centers; utility facilities vital to restoring service; and
+      transportation routes vital to response and recovery. During an
+      emergency, particular attention and priority should be given to Critical
+      Facilities, considering both direct flooding and loss of access.
+  - id: emergency_level
+    number: "VI."
+    title: EMERGENCY LEVEL
+    block: detection
+  - id: notification_lists
+    number: "D."
+    title: NOTIFICATION LISTS AND FLOWCHARTS
+    block: text
+    subsection: true
+    default: >-
+      Notification lists identify the names and contact information for
+      individuals involved in an emergency incident at the dam. Notification
+      flowcharts show who is responsible for notifying whom, and the order of
+      notification for each emergency level; both are in Appendix C.
+      Notification flowcharts will be activated with a telephone call to the
+      dam owner or operator, Town/Village/City, County Sheriff's Office, or
+      911. Contact will be maintained by cell phone throughout an emergency,
+      and communications can be tracked using the chart in Appendix D.
+      [Describe how the dam owner and county emergency management will
+      coordinate during an event: where the command center will be and who
+      will be in charge.]
+  - {id: during, number: "VII.", title: DURING THE INCIDENT, block: text, options: {heading_only: true}}
+  - id: access_points
+    number: "A."
+    title: ACCESS POINTS
+    block: text
+    subsection: true
+    default: >-
+      During an incident, unsafe conditions may develop on the impoundment
+      upstream of the dam. People may be boating, swimming, fishing, hunting,
+      ice fishing or snowmobiling on the impoundment, unaware of the potential
+      loss of water or ice movement. See the access points noted on the
+      Location Map in Section I. [Describe the plan to close the access points
+      to the impoundment, and who notifies people of unsafe conditions.]
+  - id: available_resources
+    number: "B."
+    title: AVAILABLE RESOURCES
+    block: text
+    subsection: true
+    default: >-
+      During an emergency, dam owners may need to bring in outside resources
+      such as heavy equipment, sandbags, pumps, siphons, or divers. A listing
+      of the resources, including provider names, addresses and telephone
+      numbers, is in Appendix E.
+  - {id: after, number: "VIII.", title: AFTER THE INCIDENT, block: text, options: {heading_only: true}}
+  - id: reentry
+    number: "A."
+    title: REENTRY AND RECOVERY
+    block: text
+    subsection: true
+    default: |-
+      The emergency is not considered over until inspected by the dam owner's engineer for any damage and local Emergency Management and Sheriff have been consulted. Contact the DNR Water Management Engineer for technical assistance, if needed. Evacuated residents will be allowed to return based on the plan developed by the local Emergency Management and Sheriff.
+
+      A post-disaster review of the inspection will be held with the dam owner, the dam owner's engineer, and the DNR Water Management Engineer to determine what actions are needed to ensure that the dam is in compliance with state standards. The review may result in formal orders issued to the dam owner and may require the submittal of plans and specifications for repair.
+  - id: after_action_review
+    number: "B."
+    title: AFTER ACTION REVIEW
+    block: text
+    subsection: true
+    default: >-
+      After a dam emergency is over, a review of the event should take place as
+      soon as practicable (within 45-60 days). The review will help all parties
+      identify what was done correctly during the EAP activation, what was done
+      incorrectly, and what could be improved. Any needed changes to the EAP
+      will be submitted to the DNR Water Management Engineer for review and
+      approval.
+  - {id: updating, number: "IX.", title: UPDATING THE EAP, block: text, options: {heading_only: true}}
+  - id: owner_review
+    number: "A."
+    title: OWNER REVIEW AND UPDATES
+    block: text
+    subsection: true
+    default: |-
+      The EAP will be reviewed annually [during month / by date] by the dam owner to ensure that: all contact information in the document is correct, calling each contact to confirm it (contact information is on the Concurrence page, the notification lists and flowcharts in Appendix C, and the available resources chart in Appendix E); any physical changes to the dam are added to the description of the dam; new or updated information about the dam is incorporated (for example the hydraulic shadow map); dam personnel understand their role in responding to a dam emergency; and any needs for changes in roles or responsibilities are identified.
+
+      If there are changes, the document will be updated and provided to the DNR Water Management Engineer for review and approval. Copies of the updated EAP will be provided to all EAP holders listed in Appendix F, and a general description of the changes will be tracked in Appendix G. New signatures are required on the Concurrence page when changes at or downstream of the dam would change the emergency response, or new individuals are added. If no updates are needed, the dam owner will send an email to the DNR Water Management Engineer indicating no changes were necessary.
+  - id: em_review
+    number: "B."
+    title: EMERGENCY MANAGEMENT REVIEW AND UPDATES
+    block: text
+    subsection: true
+    default: >-
+      At least every five (5) years, the dam owner will meet with Emergency
+      Management to discuss what changes have been made at the dam and to
+      determine what opportunities exist to conduct or participate in
+      dam-related tabletop exercises. The owner will also review the hydraulic
+      shadow map to identify if any significant land use changes have occurred
+      in the hazard area. If changes have occurred, the dam owner should
+      notify the DNR Water Management Engineer.
+  - {id: glossary, title: "APPENDIX A: GLOSSARY OF TERMS", block: glossary}
+  - {id: affected_list, title: "APPENDIX B: AFFECTED PROPERTIES/INFRASTRUCTURE CONTACT INFORMATION", block: at_risk, options: {critical_column: true}}
+  - {id: contacts, title: "APPENDIX C: NOTIFICATION LISTS AND FLOWCHARTS", block: contacts}
+  - {id: flowcharts, title: Notification flowcharts, block: flowcharts, subsection: true}
+  - {id: communication, title: "APPENDIX D: COMMUNICATION DOCUMENTATION CHART", block: form, options: {form: communication}}
+  - {id: resources, title: "APPENDIX E: AVAILABLE RESOURCES", block: form, options: {form: resources}}
+  - {id: holders, title: "APPENDIX F: LIST OF EAP HOLDERS", block: plan_holders}
+  - {id: update_chart, title: "APPENDIX G: EAP UPDATE CHART", block: revisions, options: {style: sent_to_holders}}
+  - {id: records, title: "SUPPLEMENT: UPKEEP RECORDS (ADDED BY DAMREADY)", block: records}
+  - {id: shadow_map_page, title: DAM FAILURE SHADOW MAP (LAST PAGE), block: inundation, options: {table: false, title: Hydraulic shadow map}}

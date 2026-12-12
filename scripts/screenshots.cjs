@@ -24,7 +24,7 @@ const pages = [
   { name: "dashboard", path: "/dashboard/", height: 640 },
   { name: "plan-overview", path: `/plans/${PLAN}/`, height: 1100 },
   { name: "find-dam", path: "/dams/new/", height: 720, type: { selector: "#q", text: "Willow" } },
-  { name: "flowchart-builder", path: `/plans/${PLAN}/flowchart/L3/`, height: 1250, wait: "#preview svg" },
+  { name: "flowchart-builder", path: `/plans/${PLAN}/flowchart/imminent/`, height: 1250, wait: "#preview svg" },
   { name: "flood-map", path: `/plans/${PLAN}/map/`, height: 900, wait: ".maplibregl-canvas", settle: 2500 },
   { name: "contacts", path: `/plans/${PLAN}/contacts/`, height: 1000 },
   { name: "upkeep", path: `/plans/${PLAN}/upkeep/`, height: 1350 },
@@ -33,7 +33,7 @@ const pages = [
   { name: "publish", path: `/plans/${PLAN}/publish/`, height: 900 },
   { name: "holders", path: `/plans/${PLAN}/holders/`, height: 800 },
   { name: "settings", path: `/plans/${PLAN}/settings/`, height: 800 },
-  { name: "flowchart-l1", path: `/plans/${PLAN}/flowchart/L1/`, height: 900, wait: "#preview svg" },
+  { name: "flowchart-l1", path: `/plans/${PLAN}/flowchart/nonfailure/`, height: 900, wait: "#preview svg" },
 ];
 
 const browser = await chromium.launch();

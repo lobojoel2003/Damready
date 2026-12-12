@@ -128,22 +128,7 @@ def plan_checks(plan: EmergencyActionPlan) -> list[Check]:
         )
     )
 
-    exercises = plan.exercises.all()
-    recent = exercises.filter(status="completed", conducted_on__gte=year_ago).order_by("-conducted_on").first()
-    overdue = exercises.filter(status="scheduled", scheduled_for__lt=today).exists()
-    upcoming = exercises.filter(status="scheduled", scheduled_for__gte=today).order_by("scheduled_for").first()
-    if recent and not overdue:
-        detail = f"Last held {recent.conducted_on:%b %-d, %Y}"
-    elif overdue:
-        detail = "A scheduled exercise is overdue"
-    elif upcoming:
-        detail = f"Next: {upcoming.get_kind_display().lower()} on {upcoming.scheduled_for:%b %-d, %Y}"
-    else:
-        detail = "Schedule this year's drill"
-    checks.append(
-        Check("drill", "Drill in the last 12 months", bool(recent) and not overdue, detail,
-              reverse("upkeep:overview", args=[plan.pk]), "upkeep")
-    )  # fmt: skip
+    checks.append(exercise_check(plan, today))
 
     review = plan.annual_reviews.filter(reviewed_on__gte=year_ago).first()
     checks.append(
@@ -157,6 +142,46 @@ def plan_checks(plan: EmergencyActionPlan) -> list[Check]:
         )
     )
     return checks
+
+
+def exercise_check(plan: EmergencyActionPlan, today) -> Check:
+    """Are the exercises the state template requires on schedule?
+
+    Each requirement (e.g. a drill every year, a tabletop every 5 years) is met
+    by a completed exercise of that kind or a bigger one within its interval.
+    """
+    from damready.upkeep.services import satisfies
+
+    exercises = list(plan.exercises.exclude(status="cancelled"))
+    overdue = [e for e in exercises if e.status == "scheduled" and e.scheduled_for < today]
+    missing = []
+    for requirement in plan.template.exercises:
+        window = timedelta(days=365 * int(requirement["every_years"]) + 1)
+        if not any(
+            e.status == "completed" and e.conducted_on and today - e.conducted_on <= window
+            and satisfies(e.kind, requirement["kind"])
+            for e in exercises
+        ):  # fmt: skip
+            missing.append(requirement.get("label") or requirement["kind"])
+    upcoming = sorted((e for e in exercises if e.status == "scheduled" and e.scheduled_for >= today),
+                      key=lambda e: e.scheduled_for)  # fmt: skip
+    if overdue:
+        detail = "A scheduled exercise is overdue"
+    elif missing:
+        detail = f"Due: {'; '.join(missing)}"
+        if upcoming:
+            detail += f" (scheduled {upcoming[0].scheduled_for:%b %-d, %Y})"
+    else:
+        last = max((e.conducted_on for e in exercises if e.status == "completed" and e.conducted_on), default=None)
+        detail = f"Last held {last:%b %-d, %Y}" if last else "No exercise is required yet"
+    return Check(
+        "exercises",
+        "Exercises on schedule",
+        not overdue and not missing,
+        detail,
+        reverse("upkeep:overview", args=[plan.pk]),
+        "upkeep",
+    )
 
 
 def readiness_score(checks: list[Check]) -> int:

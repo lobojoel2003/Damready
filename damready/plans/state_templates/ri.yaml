@@ -1,25 +1,696 @@
 # Rhode Island Emergency Action Plan template.
 #
-# Extends the FEMA P-64 structure with Rhode Island's regulator and rules.
-# review_status is "unverified" until a maintainer has compared section order,
-# headings and forms against the official August 2025 RIDEM template linked
-# below. See docs/state-templates.md for how to verify and update a state file.
+# Follows the "[Dam Number and Name] Dam Emergency Action Plan (EAP)
+# Template" developed by the Rhode Island Emergency Management Agency (RIEMA)
+# with the Rhode Island Department of Environmental Management (RIDEM),
+# revised April 2025 and published August 2025 (56 pages): section order and
+# numbering, emergency levels, responsibilities, the four-step response
+# process, the sample guidance table, the appendices and the agency numbers
+# printed in its flowcharts. Checked page by page against the official PDF
+# (link below) on 2026-12-12. Personal phone numbers of named RIDEM staff in
+# the template are deliberately not copied.
+#
+# Text in [brackets] is for the owner to fill in on the Plan text page.
 
 extends: FEMA
 code: RI
-name: Rhode Island (RIDEM)
+name: Rhode Island (RIEMA/RIDEM)
 state: RI
 title: Emergency Action Plan
 agency:
-  name: Rhode Island Department of Environmental Management, Dam Safety Program
+  name: Rhode Island Department of Environmental Management (RIDEM), Office of Compliance and Inspection, Dam Safety Section
   short: RIDEM Dam Safety
-regulation: 250-RICR-130-05-1, Dam Safety
+regulation: R.I. Gen. Laws ch. 46-19 and the RIDEM Rules and Regulations for Dam Safety
+state_id_label: RI Dam ID
 source:
-  title: RIDEM Dam Emergency Action Plan template (August 2025)
+  title: RIEMA/RIDEM Dam Emergency Action Plan (EAP) Template, revised April 2025
   url: https://riema.ri.gov/sites/g/files/xkgbur1196/files/2025-08/RIDEM_Dam%20EAP%20Template_Aug%202025.pdf
-review_status: unverified
+review_status: verified
 review_note: >-
-  Follows the FEMA P-64 layout with RIDEM as the reviewing agency. Before you
-  submit, compare it with the August 2025 RIDEM template (linked) and include
-  the Rhode Island Emergency Management Agency in your notification
-  flowcharts if your local emergency manager asks you to.
+  Follows the RIEMA/RIDEM Dam EAP template (revised April 2025): its sections,
+  emergency levels, response steps, sample guidance table and appendices A to
+  O. The annual review is approved by the owner, the local emergency
+  management director, RIDEM and RIEMA.
+
+requirements:
+  contact_verification_months: 12
+  annual_review: true
+  plan_update_years: null
+  exercises:
+    - kind: tabletop
+      every_years: 5
+      label: "Periodic test: a meeting with a tabletop exercise and a visit to the dam"
+
+levels:
+  - code: nonfailure
+    name: "Level 1: Non-emergency, unusual event, slowly developing"
+    short: Level 1
+    guidance_label: Non-failure
+    color: "#d4a106"
+    summary: Not normal, and could threaten the dam if it continues to develop.
+    description: >-
+      This situation is not normal but has not yet threatened the operation or
+      structural integrity of the dam, but possibly could if it continues to
+      develop. The condition of the dam should be closely monitored,
+      especially during storm events, to detect any development of a potential
+      or imminent dam failure situation.
+    default_actions:
+      - Contact the RIDEM Dam Safety Section at (401) 222-1360 for an evaluation of the dam.
+      - Notify [local agency] of the potential problem and keep them advised on the situation.
+      - Determine if there are any immediate actions that can be taken to reduce the risk of failure.
+      - If necessary, implement the preventative actions described in this plan.
+  - code: potential
+    name: "Level 2: Potential dam failure situation, rapidly developing"
+    short: Level 2
+    guidance_label: Potential failure
+    color: "#e26a00"
+    summary: May eventually lead to dam failure and flash flooding, but failure is not immediate.
+    description: >-
+      This situation may eventually lead to dam failure and flash flooding
+      downstream, but there is not an immediate threat of dam failure. The dam
+      owner/operator should closely monitor the condition of the dam and
+      periodically report the status of the situation through Level 2 of the
+      Notification Flowchart.
+    default_actions:
+      - Implement the Notification Flowchart.
+      - Contact the Rhode Island Emergency Management Agency at (401) 946-9996 and keep them advised.
+      - Advise persons downstream from the dam to evacuate due to the potential failure of the dam.
+      - Contact the local emergency management office and begin any recommended procedures.
+      - Take the preventative actions described in this plan.
+      - Make all possible efforts to reduce downstream flooding (reduce or stop inflow, operate outlet works).
+  - code: imminent
+    name: "Level 3: Urgent; dam failure is in progress or appears to be imminent"
+    short: Level 3
+    guidance_label: Imminent failure
+    color: "#c8102e"
+    summary: Dam failure is occurring or about to occur. Flash flooding will occur downstream.
+    description: >-
+      This is an extremely urgent situation when a dam failure is occurring or
+      obviously about to occur and cannot be prevented. Flash flooding will
+      occur downstream of the dam. This situation is also applicable when flow
+      through the earth spillway is causing downstream flooding of people and
+      roads.
+    default_actions:
+      - Implement the Notification Flowchart. The initial observer calls 911.
+      - Notify persons immediately downstream from the dam of the failure.
+      - Start downstream evacuation of the floodplain immediately.
+      - Coordinate efforts with other dam owners upstream and downstream to try to reduce flooding.
+
+response_steps:
+  - {title: "Step 1: Incident detection, evaluation, and emergency level determination", text: "The local EMA Director or chief executive officer classifies the event."}
+  - {title: "Step 2: Notification and communication", text: "Notify according to the Notification Flowcharts in Section 4.3."}
+  - {title: "Step 3: Emergency actions", text: "Preventative actions within the Incident Command Structure and the DEM Rules and Regulations for Dam Safety."}
+  - {title: "Step 4: Termination and follow-up", text: "The local authorities terminate the emergency once the dam is declared safe."}
+
+# Appendix G: Sample Guidance for Determining Emergency Level.
+conditions:
+  - event: Earth spillway flow
+    situations:
+      - {level: nonfailure, text: "Reservoir water surface elevation at auxiliary spillway crest or spillway is flowing with no active erosion"}
+      - {level: potential, text: "Spillway flowing with active gully erosion"}
+      - {level: potential, text: "Spillway flow that could result in flood of people downstream if the reservoir level continues to rise"}
+      - {level: imminent, text: "Spillway flowing with an advancing head cut that is threatening the control section"}
+  - event: Embankment overtopping
+    situations:
+      - {level: potential, text: "Reservoir level is within the trigger distance below the top of the dam set for this dam"}
+      - {level: imminent, text: "Water from the reservoir is flowing over the top of the dam"}
+  - event: Seepage
+    situations:
+      - {level: nonfailure, text: "New seepage areas in or near dam"}
+      - {level: potential, text: "New seepage areas with cloudy discharge or increasing flow rate"}
+      - {level: imminent, text: "Seepage with discharge greater than the trigger flow (gallons per minute) set for this dam"}
+  - event: Sinkholes
+    situations:
+      - {level: potential, text: "Observation of new sinkhole in reservoir area or on embankment"}
+      - {level: imminent, text: "Rapidly enlarging sinkhole"}
+  - event: Embankment cracking
+    situations:
+      - {level: nonfailure, text: "New cracks in the embankment wider than the trigger width set for this dam, without seepage"}
+      - {level: potential, text: "Cracks in the embankment with seepage"}
+  - event: Embankment movement
+    situations:
+      - {level: nonfailure, text: "Visual movement/slippage of the embankment slope"}
+      - {level: imminent, text: "Sudden or rapidly proceeding slides of the embankment slopes"}
+  - event: Instruments
+    situations:
+      - {level: nonfailure, text: "Instrumentation readings beyond predetermined values"}
+  - event: Earthquake
+    situations:
+      - {level: nonfailure, text: "Measurable earthquake felt or reported on or near the dam"}
+      - {level: potential, text: "Earthquake resulted in visible damage to the dam or appurtenances"}
+      - {level: imminent, text: "Earthquake resulted in uncontrolled release of water from the dam"}
+  - event: Security threat
+    situations:
+      - {level: potential, text: "Verified bomb threat that, if carried out, could result in damage to the dam"}
+      - {level: imminent, text: "Detonated bomb that has resulted in damage to the dam or appurtenances"}
+  - event: Sabotage/vandalism
+    situations:
+      - {level: nonfailure, text: "Damage that could adversely impact the functioning of the dam"}
+      - {level: potential, text: "Damage that has resulted in seepage flow"}
+      - {level: imminent, text: "Damage that has resulted in uncontrolled water release"}
+
+responsibilities:
+  - party: Dam Owner/Operator
+    category: owner
+    duties:
+      - "During a dam emergency or breach: identify the emergency condition."
+      - Coordinate with the local Emergency Management Agency and notify the RIDEM Dam Safety Section.
+      - Implement direct emergency repairs at the dam.
+      - Update the emergency status to the local Emergency Management Agency and RIDEM Dam Safety.
+      - Provide security measures at the dam, and technical assistance to emergency management officials.
+      - Report termination of the emergency situation on site at the dam.
+      - "In non-emergency conditions: routine maintenance, operation and surveillance of the dam."
+  - party: City/Town (EAP Coordinator)
+    category: other
+    duties:
+      - Designate an EAP Coordinator, who makes and distributes document revisions.
+      - Establish the training schedule and coordinate EAP exercises.
+      - Review, update and distribute the EAP, as needed.
+  - party: City/Town Emergency Management Agency
+    category: local_ema
+    duties:
+      - Assume control and coordinate (when appropriate) all emergency actions in accordance with Public Law.
+      - Notify appropriate State agencies and municipal elected officials.
+      - Periodically test the emergency notification procedures.
+  - party: Fire Department
+    category: emergency_911
+    duties:
+      - Assist in evacuation operations and initiate the evacuation of impact areas with the Emergency Management Agency and Police Departments.
+      - Request mutual aid for boats and initiate rescue of trapped residents as needed.
+      - Activate the RI Mass Casualty Incident (MCI) Plan as needed.
+  - party: Police Department
+    category: law_enforcement
+    duties:
+      - Warn the public of emergency conditions at the dam.
+      - Secure and control access to evacuated areas.
+      - Assist in conducting rescue and recovery operations as required.
+  - party: Public Works Department
+    category: utility
+    duties:
+      - Provide engineering support, heavy equipment and personnel.
+      - Perform the preventative actions in Section 4, Step 3, supervised by a qualified engineer.
+  - party: RI Department of Environmental Management Dam Safety Section
+    category: state_dam_safety
+    duties:
+      - Provide technical assistance to the dam owner/operator.
+      - Assist in the evaluation and resolution of potential emergency conditions.
+      - Direct the owner/operator to take necessary safety measures.
+  - party: RI Emergency Management Agency
+    category: state_ema
+    duties:
+      - Pass warning of emergency conditions at the dam to all affected municipalities.
+      - Provide assistance to affected municipalities (when requested and beyond their capabilities).
+      - Coordinate specialized assistance.
+  - party: Local/State Floodplain Administrator
+    category: other
+    duties:
+      - Provide basic floodplain data.
+      - Assist with basic damage assessments of dam failure.
+
+termination:
+  default: >-
+    Once conditions indicate that there is no longer an emergency at the dam
+    site and the proper authorities (local emergency management, DEM, or a
+    professional engineer) have declared the dam safe, [responsible person]
+    should contact the local authorities, who will then terminate the
+    emergency situation.
+
+# Numbers printed in the template's notification flowcharts (April 2025).
+agency_contacts:
+  - {name: RIDEM Dam Safety Section, agency: RI Department of Environmental Management, category: state_dam_safety, phone: "(401) 222-1360", notes: "Evaluation of the dam (Level 1)."}
+  - {name: RIDEM Office of Emergency Response, agency: RI Department of Environmental Management, category: state_dam_safety, phone: "(401) 222-3070", notes: "The dispatcher contacts RIDEM dam safety staff.", available_24h: true}
+  - {name: RIEMA 24 Hour Hotline, agency: Rhode Island Emergency Management Agency, category: state_ema, phone: "(401) 946-9996", available_24h: true}
+  - {name: National Weather Service, agency: National Weather Service, category: nws, phone: "(508) 622-3280", notes: "Levels 2 and 3."}
+  - {name: Rhode Island State Police, agency: Rhode Island State Police, category: law_enforcement, phone: "(401) 444-1000", notes: "Level 3."}
+  - {name: Governor's Office, agency: State of Rhode Island, category: other, phone: "(401) 222-2080", notes: "Optional contact, Levels 2 and 3."}
+  - {name: "American Red Cross, Rhode Island Chapter", agency: American Red Cross, category: other, phone: "(401) 831-7700", notes: "Optional contact, Level 3."}
+
+holders_default:
+  - Dam Owner
+  - Dam Operator
+  - EAP Coordinator
+  - Local Emergency Management Director
+  - RIDEM – Office of Compliance & Inspection
+  - RIEMA – Chief of Planning
+
+acronyms:
+  - {term: AAR, definition: After Action Review}
+  - {term: DEM, definition: RI Department of Environmental Management}
+  - {term: EAP, definition: Emergency Action Plan}
+  - {term: EMA, definition: Emergency Management Agency}
+  - {term: EMD, definition: Emergency Management Director}
+  - {term: EOC, definition: Emergency Operations Center}
+  - {term: ERT, definition: Emergency Response Team}
+  - {term: RIGL, definition: Rhode Island General Law}
+  - {term: RIEMA, definition: RI Emergency Management Agency}
+
+forms:
+  updown_dams:
+    columns: [Upstream or downstream, Dam, Owner, Owner contact information]
+    rows: [Upstream, Upstream, Downstream, Downstream]
+  contact_checklist:
+    intro: >-
+      Make these contacts immediately after the emergency level is determined.
+      The person making the contacts initials and records the time of the call
+      and who was notified. A contact means speaking to a live operator, not an
+      answering service. Follow the Notification Flowcharts in Section 4.3.
+    columns: [Emergency level and contact, Person contacted, Time contacted, Contacted by]
+    rows:
+      - "Level 1: Local Fire Dept."
+      - "Level 1: Local Police Dept."
+      - "Level 1: Local Emergency Management"
+      - "Level 2: Local Fire Dept."
+      - "Level 2: Local Police Dept."
+      - "Level 2: Local Emergency Management"
+      - "Level 2: RIDEM OER"
+      - "Level 2: RIEMA"
+      - "Level 3: Local Fire Dept."
+      - "Level 3: Local Police Dept."
+      - "Level 3: Local Emergency Management"
+      - "Level 3: RIDEM OER"
+      - "Level 3: RIEMA"
+      - "Level 3: Downstream Police Depts."
+  event_log:
+    intro: "Date. Weather conditions. General description of the emergency situation. Emergency level determination, made by:"
+    columns: [Date, Time, Action/event progression, Taken by]
+    blank_rows: 14
+  situation_report:
+    columns: [Item, Details]
+    rows:
+      - Date and time
+      - Weather conditions
+      - General description of the emergency situation
+      - Area(s) of dam affected
+      - Extent of dam damage
+      - Possible cause(s)
+      - Effect on dam's operation
+      - Initial reservoir elevation and time
+      - Maximum reservoir elevation and time
+      - Final reservoir elevation and time
+      - Description of area flooded downstream, damages, injuries, loss of life
+      - Other data and comments
+      - Observer's name and telephone number
+      - Report prepared by, and date
+  equipment:
+    intro: >-
+      Equipment and supplies might be needed on short notice, such as
+      sandbags, riprap, fill materials, equipment and laborers. List what the
+      City/Town owns and can use, and the supplies required at the site.
+    columns: [Item, Contact, Location]
+    rows: [Earthmoving Equipment, Sand & Gravel, Sandbags, Pumps, Pipe, Laborers, Vehicles, Other]
+  annual_review:
+    columns: [Question, "Yes", "No", Name/Verified by, Date]
+    rows:
+      - "A. Dam owner contact information has been reviewed and/or updated?"
+      - "B. Call tree information has been reviewed and/or updated?"
+      - "C. Date of last RIDEM inspection? (Contact RIDEM Office of Dam Safety)"
+      - "D. Have any new downstream impacts (residential or commercial) been identified?"
+      - "E. Record of Change form completed?"
+      - "F. Have updates and a copy of the current plan been sent to all stakeholders?"
+      - "G. Location of keys and contact information is available (if site has locked gates)?"
+    signatures:
+      - Dam Owner/Operator
+      - Local Emergency Management Director
+      - Rhode Island Department of Environmental Management (reviewed for consistency of the inundation map and the water level at which an emergency is declared)
+      - Rhode Island Emergency Management Agency
+
+call_trees:
+  nonfailure:
+    - category: owner
+      children:
+        - category: emergency_911
+        - category: local_ema
+        - category: state_dam_safety
+        - category: state_ema
+  potential:
+    - category: owner
+      children:
+        - category: emergency_911
+        - category: local_ema
+          children:
+            - category: downstream
+        - category: state_dam_safety
+        - category: state_ema
+        - category: nws
+  imminent:
+    - category: owner
+      children:
+        - category: emergency_911
+          children:
+            - category: local_ema
+              children:
+                - category: downstream
+                - category: utility
+        - category: state_dam_safety
+        - category: state_ema
+        - category: law_enforcement
+        - category: nws
+
+sections:
+  - {id: cover, title: Emergency Action Plan, block: cover}
+  - {id: distribution, title: Emergency Action Plan Distribution, block: plan_holders, options: {intro: "An electronic copy of this plan will be disseminated to the following parties upon finalization and approval."}}
+  - {id: contents, title: Table of Contents, block: toc}
+  - id: executive_summary
+    title: Executive Summary
+    block: text
+    default: >-
+      This Emergency Action Plan (EAP) defines responsibilities and provides
+      procedures designed to identify unusual and unlikely conditions which may
+      endanger {dam}. This Plan is designed to notify the appropriate public
+      officials of possible, impending, or actual dam failure in time to take
+      remedial action. The EAP contains notification procedures to safeguard
+      property and the lives of citizens living, working, schooling, and
+      recreating along [river or stream] in the event of a failure of {dam}.
+  - {id: introduction, number: "Section 1:", title: Introduction, block: text, options: {heading_only: true}}
+  - id: situation
+    number: "1.1"
+    title: Situation
+    block: text
+    subsection: true
+    default: |-
+      The Rhode Island Department of Environmental Management (RIDEM) has clear authority for classifying dams under Chapter 46-19, "Inspection of Dams and Reservoirs", of the Rhode Island General Laws (RIGL). RIDEM rates each dam on the probable consequences of failure or misoperation:
+
+      High Hazard: failure or misoperation will result in a probable loss of human life.
+
+      Significant Hazard: failure or misoperation results in no probable loss of human life but can cause major economic loss, disruption of lifeline facilities or impact other concerns detrimental to the public's health, safety or welfare.
+
+      Low Hazard: failure or misoperation results in no probable loss of human life and low economic losses.
+  - id: scope
+    number: "1.2"
+    title: Scope
+    block: text
+    subsection: true
+    default: >-
+      This Emergency Action Plan establishes a monitoring system which can
+      activate the Plan; identifies officials, organizations, agencies, and
+      their respective responsibilities for implementing the plan; and
+      identifies areas, structures, facilities and roads which might be
+      affected by dam failure.
+  - id: authorities
+    number: "1.3"
+    title: Authorities
+    block: text
+    subsection: true
+    default: |-
+      Federal: The Robert T. Stafford Disaster Relief Act, Public Law 93-288, as amended; National Dam Safety Program Act, Public Law 104-303, as amended; National Dam Safety and Security Act of 2002, Public Law 107-310; National Dam Safety Program reauthorized as Public Law 109-460; Homeland Security Presidential Directive 7, 2003.
+
+      State: Rhode Island General Law Title 30, Chapter 30-15; Title 46, Chapter 46-19; and Title 42, Chapter 42-17.1, as amended.
+
+      Local: [insert local law or ordinance].
+  - {id: planning, number: "Section 2:", title: Planning, block: text, options: {heading_only: true}}
+  - {id: dam_description, number: "2.1", title: Dam Description, block: dam_description, subsection: true, options: {description: false, directions: false}}
+  - {id: structure, number: "2.2", title: Structure, block: dam_description, subsection: true, options: {table: false, directions: false}}
+  - {id: directions, number: "2.3", title: Directions to Dam, block: dam_description, subsection: true, options: {table: false, description: false}}
+  - id: inundation_summary
+    number: "2.4"
+    title: Inundation Map
+    block: text
+    subsection: true
+    default: >-
+      The structures that appear that they would be affected by a major flood
+      caused by a sudden breach of {dam} are marked on the inundation map in
+      Appendix A and listed in Appendix C.
+  - {id: responsibilities_heading, number: "2.5", title: Responsibilities, block: text, subsection: true, options: {heading_only: true}}
+  - id: general_responsibilities
+    number: "2.5.1"
+    title: General Responsibilities under the EAP
+    block: text
+    subsection: true
+    default: |-
+      It is of extreme importance that each member of the Notification Flowchart be diligent in performing their duties, above all in a dam emergency or breach. Notification of 9-1-1 falls primarily on the initial observer.
+
+      The general area to be evacuated or alerted is between {dam} and [the location determined by the inundation maps]. The evacuation of this area shall be performed by local Police/Fire and Rescue personnel and Emergency Management Agency officials, supplemented by police driving through the area broadcasting the evacuation notice. A street by street evacuation is recommended. The evacuation map is in Appendix B.
+  - {id: responsibilities, title: Responsibilities by party, block: responsibilities, subsection: true, options: {show_heading: false, number_prefix: "2.5.", number_start: 2}}
+  - {id: preparedness, number: "Section 3:", title: Preparedness, block: text, options: {heading_only: true}}
+  - id: impact_areas
+    number: "3.1"
+    title: Identification of Dam Failure Impact Areas
+    block: text
+    subsection: true
+    default: >-
+      Impact areas are identified and mapped in Appendix A. All critical
+      facilities, including special populations and essential infrastructure,
+      are identified. This list is updated annually by the City/Town.
+  - id: identification
+    number: "3.2"
+    title: Identification of an Emergency
+    block: text
+    subsection: true
+    default: |-
+      An emergency exists when dam failure has occurred or when dam failure is imminent. Floods are a major cause of dam failure, as are seismic incidents; many failures are caused by lack of maintenance, resulting in piping, surface erosion, slope protection damage or deterioration of outlet pipes.
+
+      The dam is monitored by the owner, operator or their designee, especially during high water or whenever a seismic event occurs. Conditions indicating potential failure include slumping or sloughing of the embankment; excessive erosion on the embankment, below the spillway, or at the abutments; excessive or cloudy seepage; settlement or cracking in the embankment; piping or boils; large cracks in the concrete spillway; and noticeable movement of the spillway.
+  - id: eoc
+    number: "3.3"
+    title: Emergency Operations Center
+    block: text
+    subsection: true
+    default: >-
+      The Emergency Operations Center (EOC) provides a central location where
+      [the chief executive officer] and senior decision-makers will gather to
+      provide a coordinated response. The EOC has been established at [EOC
+      building name and address]. An alternate EOC has been established at
+      [alternate EOC building name and address].
+  - id: emergency_conditions
+    number: "3.4"
+    title: Emergency Conditions
+    block: text
+    subsection: true
+    default: >-
+      Listed below are some, not necessarily all, of the events which can lead
+      directly to the failure of the dam, with steps to stabilize the
+      situation. All decisions should be made within the Incident Command
+      Structure of the agencies in Section 2.5.
+  - id: cond_flooding
+    number: "3.4.1"
+    title: Flooding
+    block: text
+    subsection: true
+    default: >-
+      If the water level rises within [#] feet of the dam crest, or elevation
+      [#], contact DEM and the local Emergency Management Agency immediately and
+      report the current water elevation and freeboard, the rate of rise,
+      weather conditions, downstream discharge conditions, any new seepage or
+      muddy toe drain flow, increased seepage, and any cracks, slumping,
+      sloughing or sliding. If any of these occur, implement the Notification
+      Flowchart for Potential or Imminent Failure. If the water exceeds the
+      maximum safe level of operation, elevation [#] feet, at least daily
+      inspections of the dam are required.
+  - id: cond_erosion
+    number: "3.4.2"
+    title: Erosion, Slumping/Sloughing, or Cracking of the Dam or Abutment
+    block: text
+    subsection: true
+    default: >-
+      Determine the location, size and severity of the affected area,
+      estimated seepage discharge, whether seepage is clear or cloudy, and the
+      water and tailwater elevations. If the integrity of the dam appears to be
+      threatened, immediately implement the Notification Flowchart for
+      Potential or Imminent Failure.
+  - id: cond_earthquake
+    number: "3.4.3"
+    title: Earthquake
+    block: text
+    subsection: true
+    default: >-
+      If an earthquake is felt or reported nearby, immediately inspect the
+      dam. If it is failing, implement the Level 3 procedures; if damage is
+      increasing the flow passing downstream, implement imminent failure
+      procedures. Otherwise record the nature, location and extent of the
+      damage and contact the RIDEM Dam Safety Section at (401) 222-3070, or
+      after hours the local Police Department at [number]. Inspect the dam,
+      abutments, drains and seeps, spillway, outlet works and other structures,
+      report all findings to the local EMA, and keep close watch on the dam for
+      the next two to four weeks.
+  - id: cond_seeps
+    number: "3.4.4"
+    title: New Springs, Seeps, Bogs, Boils, Increased Leakage, or Sinkholes
+    block: text
+    subsection: true
+    default: >-
+      If existing seeps increase rapidly, toe drain flow increases, or new
+      springs, seeps or bogs appear, determine the location and size of the
+      affected area, the estimated discharge, the nature of the discharge
+      (clear or cloudy), and the water and tailwater elevations. If failure
+      appears likely, implement the Level 3 procedures; otherwise report all
+      findings to DEM.
+  - id: cond_releases
+    number: "3.4.5"
+    title: Sudden Water Releases
+    block: text
+    subsection: true
+    default: >-
+      In case of sudden, planned or unplanned, large water releases from the
+      outlet works or spillway (for example opening or failure of gates or
+      valves), notify downstream residents and the agencies in the Level 1
+      through 3 flowcharts of the increased flow.
+  - id: cond_instruments
+    number: "3.4.6"
+    title: Abnormal Instrumentation Readings
+    block: text
+    subsection: true
+    default: >-
+      Compare each instrument reading with the previous reading at the same
+      water level. If a reading appears abnormal, [responsible person]
+      determines the change from normal, records the water and tailwater
+      elevations, weather conditions and other pertinent facts, and contacts
+      the dam owner, project engineer, and DEM.
+  - id: cond_malicious
+    number: "3.4.7"
+    title: Malicious Human Actions (Sabotage, Vandalism, or Terrorism)
+    block: text
+    subsection: true
+    default: >-
+      If malicious activity on or around the dam has been identified,
+      immediately assess the existing conditions and the potential for dam
+      failure. If the integrity of the dam appears to be threatened,
+      immediately implement the Notification Flowchart for Potential or
+      Imminent Failure.
+  - id: cond_other
+    number: "3.4.8"
+    title: Other Problems
+    block: text
+    subsection: true
+    default: >-
+      In case of other problems that might pose a threat to dam safety,
+      contact DEM and explain the situation as best as possible.
+  - {id: response, number: "Section 4:", title: Response, block: text, options: {heading_only: true}}
+  - {id: response_process, number: "4.1", title: Response Process, block: text, subsection: true, options: {heading_only: true}}
+  - {id: step1, title: "STEP 1 - Incident Detection, Evaluation, and Emergency Level Determination", block: detection, subsection: true, options: {table: false, steps: false}}
+  - {id: step2, title: "STEP 2 - Notification and Communication", block: actions, subsection: true}
+  - {id: step3, title: "STEP 3 - Emergency Actions", block: preventive_actions, subsection: true}
+  - {id: step4, title: "STEP 4 - Termination and Follow-up", block: termination, subsection: true, options: {form: false}}
+  - {id: responses, number: "4.2", title: Responses, block: text, subsection: true, options: {heading_only: true}}
+  - id: resp_darkness
+    number: "4.2.1"
+    title: Response during Periods of Darkness
+    block: text
+    subsection: true
+    default: >-
+      The spillway, gatehouse, and any distressed areas of the dam should be
+      illuminated if an emergency condition develops during darkness, so it
+      can be monitored and assessed. The City/Town will provide emergency
+      power and illumination (for example portable light towers).
+  - id: resp_weekends
+    number: "4.2.2"
+    title: Response during Weekends and Holidays
+    block: text
+    subsection: true
+    default: >-
+      The Emergency Notification Flowchart can be used for weekends and
+      holidays. Where practical, alternate personnel and telephone numbers are
+      listed, to maximize the chance of reaching every responsible party.
+  - id: resp_weather
+    number: "4.2.3"
+    title: Response during Periods of Adverse Weather
+    block: text
+    subsection: true
+    default: >-
+      During adverse weather, the primary access route in Section 2.3 should
+      be used. Adequate gravel and crushed stone should be stockpiled near the
+      dam, or ready to be transported, to maintain access roads and make
+      emergency repairs.
+  - id: resp_comms
+    number: "4.2.4"
+    title: Availability of Use of Alternate Systems of Communications
+    block: text
+    subsection: true
+    default: >-
+      Telephone service may be interrupted during an emergency. Evacuation of
+      affected homes and businesses should then be performed by police or fire
+      personnel going street to street.
+  - id: resp_safety
+    number: "4.2.5"
+    title: Dam Safety during Response Phase
+    block: text
+    subsection: true
+    default: >-
+      Preventative actions may help to prevent or delay dam failure, but their
+      feasibility depends on the situation: consult a qualified engineer
+      before taking them. Departmental standard operating procedures for first
+      responders apply, and a Safety Officer should be assigned within the
+      Incident Command Structure for the duration of the response.
+  - id: resp_supplies
+    number: "4.2.6"
+    title: Emergency Supplies and Information
+    block: text
+    subsection: true
+    default: >-
+      Equipment and supplies might be needed on short notice, such as
+      sandbags, riprap, fill materials, equipment, and laborers. They are
+      listed in Appendix K.
+  - id: resp_staging
+    number: "4.2.7"
+    title: Staging Area
+    block: text
+    subsection: true
+    default: >-
+      The [staging area name] parking lot may be used as an emergency response
+      staging area if deemed necessary by responding authorities.
+  - {id: flowcharts, number: "4.3", title: Notification Flowcharts, block: flowcharts, subsection: true}
+  - {id: maintenance, number: "Section 5:", title: Plan Maintenance, block: text, options: {heading_only: true}}
+  - id: annual_review
+    number: "5.1"
+    title: EAP Annual Review and Revisions
+    block: text
+    subsection: true
+    default: >-
+      [EAP Coordinator] will review and, if needed, update the EAP at least
+      once each year using the Annual Review Checklist (Appendix M), and holds
+      the master copy. The annual review includes calling all contacts in the
+      flowcharts to verify that phone numbers and persons in the specified
+      positions are current; calling the locally available resources to verify
+      numbers, addresses and services; verifying and updating the location of
+      structures in the impact area and the contact information for persons in
+      it; and calling a revision meeting to make changes as necessary.
+  - id: periodic_test
+    number: "5.2"
+    title: EAP Periodic Test
+    block: text
+    subsection: true
+    default: >-
+      [EAP Coordinator] will host and facilitate a periodic test of the EAP at
+      least once every 5 years: a meeting including a tabletop exercise,
+      attended by all parties in Section 2.5, with a visit to the dam
+      beforehand. The facilitator presents a scenario of an unusual or
+      emergency event, and participants discuss the actions they would take
+      while an event log is kept. Afterwards the EAP is reviewed, a written
+      summary is prepared and the EAP is revised as necessary.
+  - {id: glossary, number: "Section 6:", title: Acronyms and Glossary, block: glossary, options: {acronyms: true}}
+  - id: references
+    number: "Section 7:"
+    title: References
+    block: text
+    default: |-
+      Federal Guidelines for Dam Safety: Emergency Action Planning for Dams (FEMA P-64).
+      RIDEM Rules and Regulations for Dam Safety.
+      Rhode Island General Laws, Chapter 46-19, Inspection of Dams and Reservoirs.
+  - {id: appendix_a, title: "Appendix A: Location and Inundation Map", block: inundation, options: {table: false}}
+  - id: appendix_b
+    title: "Appendix B: Evacuation Map"
+    block: text
+    default: Attach the evacuation map prepared with local emergency management.
+  - {id: appendix_c, title: "Appendix C: Property Owner List", block: at_risk}
+  - {id: appendix_d, title: "Appendix D: Upstream/Downstream Dam Owners", block: form, options: {form: updown_dams}}
+  - {id: appendix_e, title: "Appendix E: Plan View of Dam", block: text, default: Attach a plan view drawing of the dam.}
+  - {id: appendix_f, title: "Appendix F: Profile of Principal Spillway", block: text, default: Attach a profile drawing of the principal spillway.}
+  - {id: appendix_g, title: "Appendix G: Sample Guidance for Determining Emergency Level", block: detection, options: {levels: false, steps: false, intro: false}}
+  - {id: appendix_h, title: "Appendix H: Contact Checklist", block: form, options: {form: contact_checklist}}
+  - {id: appendix_i, title: "Appendix I: Unusual or Emergency Event Log", block: form, options: {form: event_log}}
+  - {id: appendix_j, title: "Appendix J: Dam Emergency Situation Report", block: form, options: {form: situation_report}}
+  - {id: appendix_k, title: "Appendix K: Equipment and Supplies", block: form, options: {form: equipment}}
+  - {id: appendix_l, title: "Appendix L: Emergency Notification Information and Messages", block: notification}
+  - {id: appendix_m, title: "Appendix M: Annual Review Checklist", block: form, options: {form: annual_review}}
+  - {id: appendix_n, title: "Appendix N: Record of Changes", block: revisions, options: {style: record_of_changes}}
+  - id: appendix_o
+    title: "Appendix O: Exercising the Emergency Action Plan"
+    block: text
+    default: |-
+      Dam owners should exercise the EAP in coordination with State, local and tribal emergency management authorities, including the entities on the Notification Flowchart. Exercises promote prevention, preparedness and response, demonstrate the EAP's effectiveness and the readiness of key personnel, and improve the EAP as lessons learned are incorporated.
+
+      Discussion-based exercises (Homeland Security Exercise and Evaluation Program): a seminar orients participants to new or updated plans; a workshop builds specific products such as a draft plan; a tabletop exercise has key personnel discuss simulated scenarios; a game simulates operations between teams.
+
+      Operations-based exercises: a drill tests a single operation, such as a call-down of those on the Notification Flowchart; a functional exercise tests coordination between centers such as EOCs without people in the field; a full-scale exercise involves field movement and mobilization. At least one functional exercise should precede a full-scale exercise.
+
+      Exercises should be evaluated orally and in writing. Immediately after an exercise or actual emergency, an after-action review should be held with all involved parties to identify strengths and deficiencies in the EAP, such as outdated telephone numbers or inaccurate inundation maps, and the EAP updated.
+  - {id: records, title: "Supplement: Upkeep records (added by Damready)", block: records}

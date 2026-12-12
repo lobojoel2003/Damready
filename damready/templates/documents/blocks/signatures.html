@@ -1,11 +1,10 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
-  <p>By signing, each party confirms that it has reviewed this Emergency Action Plan for {{ dam.name }}, agrees with the responsibilities assigned to it, and holds a current copy.</p>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
+  {% if text %}{{ text|linebreaks }}{% else %}<p>By signing, each party confirms that it has reviewed this Emergency Action Plan for {{ dam.name }}, agrees with the responsibilities assigned to it, and holds a current copy.</p>{% endif %}
   <table class="sig">
-    <tr><th style="width:34%">Party</th><th style="width:28%">Name and title</th><th style="width:24%">Signature</th><th>Date</th></tr>
-    <tr><td><strong>Dam owner</strong><br><span class="muted">{{ dam.owner_name|default:dam.organization.name }}</span></td><td></td><td></td><td></td></tr>
-    {% for party in responsibilities %}{% if party.category != "owner" %}
-    <tr><td><strong>{{ party.party }}</strong></td><td></td><td></td><td></td></tr>
-    {% endif %}{% endfor %}
+    <tr><th style="width:38%">Party</th><th style="width:28%">Name</th><th style="width:22%">Signature</th><th>Date</th></tr>
+    {% for s in signatories %}
+    <tr><td><strong>{{ forloop.counter }}. {{ s.party }}</strong>{% if not s.required %}<br><span class="muted small">If needed for this dam</span>{% endif %}</td><td></td><td></td><td></td></tr>
+    {% endfor %}
   </table>
 </section>

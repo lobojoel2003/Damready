@@ -88,11 +88,54 @@ def contacts(request, pk: int):
         {"contact": c, "in_plan": c.pk in in_plan}
         for c in plan.organization.contacts.filter(is_active=True).order_by("category", "name")
     ]
+    phones = {row["contact"].phone_primary for row in rows}
+    agency_numbers = [dict(entry, added=entry["phone"] in phones) for entry in plan.template.agency_contacts]
     return render(
         request,
         "plans/contacts.html",
-        {"plan": plan, "rows": rows, "form": form, "can_edit": can_edit, "categories": ContactCategory},
+        {
+            "plan": plan,
+            "rows": rows,
+            "form": form,
+            "can_edit": can_edit,
+            "categories": ContactCategory,
+            "agency_numbers": agency_numbers,
+            "agency_numbers_missing": any(not a["added"] for a in agency_numbers),
+        },
     )
+
+
+@login_required
+@require_POST
+def add_agency_contacts(request, pk: int):
+    """Add the emergency numbers printed in the state's template to the contact directory."""
+    plan = get_plan_for_user(request.user, pk, edit=True)
+    existing = set(plan.organization.contacts.filter(is_active=True).values_list("phone_primary", flat=True))
+    added = []
+    for entry in plan.template.agency_contacts:
+        if entry["phone"] in existing:
+            continue
+        added.append(
+            Contact.objects.create(
+                organization=plan.organization,
+                category=entry.get("category", "other"),
+                name=entry["name"],
+                agency=entry.get("agency", ""),
+                phone_primary=entry["phone"],
+                phone_secondary=entry.get("phone_secondary", ""),
+                notes=entry.get("notes", "")[:300],
+                available_24h=bool(entry.get("available_24h")),
+            )
+        )
+    if added:
+        messages.success(
+            request,
+            f"Added {len(added)} number(s) from the {plan.template.name} template. "
+            "Confirm them during your annual review, and drag them into your flowcharts.",
+        )
+    else:
+        messages.info(request, "Those numbers are already in your contact directory.")
+    return redirect("plans:contacts", pk=plan.pk)
 
 
 @login_required

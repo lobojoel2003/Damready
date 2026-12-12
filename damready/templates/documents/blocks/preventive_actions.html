@@ -1,0 +1,8 @@
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
+  <p>In the event of possible dam failure or breach, these preventative actions may be taken, as directed by a qualified engineer and within the Incident Command Structure. Never put people at risk to save the dam.</p>
+  {% for item in template.preventive_actions %}
+    <h3>{{ item.event }}</h3>
+    <ul>{% for action in item.actions %}<li>{{ action }}</li>{% endfor %}</ul>
+  {% endfor %}
+</section>

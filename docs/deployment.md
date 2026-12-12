@@ -13,7 +13,7 @@ Damready is one container image plus PostgreSQL with PostGIS. The image runs mig
    - `DAMREADY_SITE_URL`: `https://damready.example.org` (used in emailed links).
    - `POSTGRES_PASSWORD`.
    - SMTP settings (`DAMREADY_EMAIL_*`), so contact confirmations and drill reminders are delivered.
-   - `DAMREADY_IMAGE=ghcr.io/lobojoel2003/damready:1.0.0` to pin a release.
+   - `DAMREADY_IMAGE=ghcr.io/lobojoel2003/damready:1.1.0` to pin a release.
 3. `docker compose up -d`, then `docker compose exec web python manage.py createsuperuser`.
 4. Load reference data: `docker compose exec web python manage.py import_nid --download --state WI` and,
    optionally, county boundaries with `load_counties` (copy the file into the `app-data` volume first).

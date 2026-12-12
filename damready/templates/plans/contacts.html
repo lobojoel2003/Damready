@@ -25,14 +25,24 @@
     </table>
     </div>
   </section>
-  {% if form %}
   <aside>
+  {% if agency_numbers %}
+    <section class="card">
+      <h2>{{ plan.template.state }} emergency numbers</h2>
+      <p class="muted" style="font-size:.9rem">Printed in the official {{ plan.template.name }} template.</p>
+      <ul class="checklist">
+        {% for a in agency_numbers %}<li class="{{ a.added|yesno:'ok,' }}"><span class="icon">{% if a.added %}✓{% else %}+{% endif %}</span><div><span class="label">{{ a.name }}</span><div class="detail"><span class="phone">{{ a.phone }}</span>{% if a.notes %} · {{ a.notes }}{% endif %}</div></div></li>{% endfor %}
+      </ul>
+      {% if can_edit and agency_numbers_missing %}<form method="post" action="{% url 'plans:add_agency_contacts' plan.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" type="submit">Add these to my contacts</button></form>{% endif %}
+    </section>
+  {% endif %}
+  {% if form %}
     <form method="post" class="card">{% csrf_token %}
       <h2>Add a contact</h2>
       {% include "partials/form_fields.html" with grid_class="stack" %}
       <button class="btn btn-primary" type="submit">Add contact</button>
     </form>
-  </aside>
   {% endif %}
+  </aside>
 </div>
 {% endblock %}

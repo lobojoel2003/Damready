@@ -1,5 +1,5 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
   <p>A plan only works if its phone numbers are right and people know their parts. The owner keeps this plan current as follows.</p>
   <table>
     <tr><th style="width:40%">Task</th><th style="width:22%">How often</th><th>Record kept in</th></tr>

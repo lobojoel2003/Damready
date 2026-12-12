@@ -1,0 +1,9 @@
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
+  {% if location_image %}<img class="location-img" src="{{ location_image }}" alt="Location of {{ dam.name }}">{% endif %}
+  <table class="kv">
+    <tr><td>Location</td><td>{{ dam.latitude|floatformat:5 }}, {{ dam.longitude|floatformat:5 }}{% if dam.county %} · {{ dam.county }} County, {{ dam.state }}{% endif %}</td></tr>
+    <tr><td>Access to the dam, gates and keys</td><td>{{ dam.directions|default:"Not provided."|linebreaksbr }}</td></tr>
+  </table>
+  <p class="small muted">Mark on this map, or note above: the dam access road and any locked gate; public access points to the impoundment; the water control structure and where its key is kept; utility lines in the embankment; whether a 4x4 vehicle is needed; poor cell reception and the nearest place with signal; roads that flood early or are not plowed; and the 15 ft by 15 ft clearance that fire trucks and equipment need.</p>
+</section>

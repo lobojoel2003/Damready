@@ -106,13 +106,15 @@ Everything also works from the keyboard. What you build is exactly what prints.
 
 ### A plan in your state's format, and a card for the truck
 
-The full plan follows the section order, headings and emergency level names of the state template: cover,
-approval page, contents with page numbers, landscape flowcharts, detection table, call scripts, expected
-actions, termination, inundation map with an at-risk table, maintenance schedule and appendices.
+The full plan follows the state's official template: its section order and numbering, headings, emergency
+level names and numbering, guidance table, signatories, fill-in forms and appendices. A Wisconsin plan
+starts with I. Location Map and II. Concurrence and ends with the dam failure shadow map; a Rhode Island
+plan runs from the Distribution list through Sections 1 to 7 and Appendices A to O. Flowcharts print on
+landscape pages, exactly as built.
 
 <img src="docs/images/pdf-pages.png" alt="Pages of the generated Emergency Action Plan PDF" width="900">
 
-<p><img src="docs/images/pdf-flowchart.png" alt="Level 3 notification flowchart page" width="49%"> <img src="docs/images/field-card.png" alt="One-page field card" width="49%"></p>
+<p><img src="docs/images/pdf-flowchart.png" alt="Wisconsin Level 1 (failure) notification flowchart page" width="49%"> <img src="docs/images/field-card.png" alt="One-page field card" width="49%"></p>
 
 The **field card** fits every level's calls in order, the signs to look for, the first actions, the first
 places the flood reaches and a map on a single page.
@@ -161,7 +163,7 @@ docker compose exec web python manage.py seed_demo
 ```
 
 Compose uses the published image `ghcr.io/lobojoel2003/damready:latest`; pin a release such as
-`DAMREADY_IMAGE=ghcr.io/lobojoel2003/damready:1.0.0` in `.env`, or build from source with
+`DAMREADY_IMAGE=ghcr.io/lobojoel2003/damready:1.1.0` in `.env`, or build from source with
 `docker compose build`. The `upkeep` service runs the daily upkeep job. See
 [docs/deployment.md](docs/deployment.md) for HTTPS, email, backups and upgrades.
 
@@ -212,22 +214,31 @@ codes), and skips any title line above the header. A fictional sample is in
 ## State templates
 
 State formats are **data, not code**. Each file in
-[`damready/plans/state_templates/`](damready/plans/state_templates) sets a jurisdiction's section order and
-headings, emergency level names and colours, the detection table, responsibilities, starter call-down trees,
-and upkeep rules (contact verification interval, exercise frequency). A state file can `extends: FEMA` and
-override only what differs. Every file is validated by the test suite.
+[`damready/plans/state_templates/`](damready/plans/state_templates) sets a jurisdiction's section order,
+numbering and headings, emergency level names, the guidance table for deciding the level, responsibilities and
+signatories, fill-in forms, the state's own emergency numbers, starter call-down trees, and upkeep rules
+(contact verification interval, exercise frequency). A state file can `extends: FEMA` and override only what
+differs. Every file is validated by the test suite.
 
-| Code | Template | Agency | Status |
+| Code | Template | Follows | Status |
 | --- | --- | --- | --- |
-| `FEMA` | Generic, following FEMA P-64 (2013) | Your state dam safety program | Guidance |
-| `WI` | Wisconsin | WI DNR Dam Safety Program (Wis. Admin. Code ch. NR 333) | Unverified |
-| `RI` | Rhode Island | RIDEM Dam Safety Program (250-RICR-130-05-1) | Unverified |
+| `FEMA` | Generic | FEMA P-64, Emergency Action Planning for Dams (2013) | Guidance |
+| `WI` | Wisconsin (DNR) | [Wisconsin DNR EAP template](https://dnr.wisconsin.gov/sites/default/files/topic/Dams/documents/EAPTemplate.pdf), revised March 2026 | Verified 2026-12-12 |
+| `RI` | Rhode Island (RIEMA/RIDEM) | [RIEMA/RIDEM Dam EAP template](https://riema.ri.gov/sites/g/files/xkgbur1196/files/2025-08/RIDEM_Dam%20EAP%20Template_Aug%202025.pdf), revised April 2025 | Verified 2026-12-12 |
 
-> [!NOTE]
-> The Wisconsin and Rhode Island files currently follow the FEMA P-64 layout with each state's agency and
-> rule. They are marked **unverified** until a maintainer compares them section by section with the official
-> templates linked above, and the app shows that notice on each plan. Corrections and new states are very
-> welcome: see [docs/state-templates.md](docs/state-templates.md) and the "State template" issue form.
+The Wisconsin and Rhode Island files were checked page by page against the official PDFs: section order and
+headings, emergency level names, the guidance tables row by row, signatories, forms, appendices and the
+24-hour agency numbers the templates print. Owners can add those numbers to their contacts with one click.
+Personal phone numbers of named state staff in the templates are deliberately not copied.
+
+> [!IMPORTANT]
+> **States number their emergency levels differently.** In Wisconsin, *Level 1* means the dam is failing;
+> in Rhode Island and in FEMA's guidance, *Level 1* is the least severe. Damready stores each level by its
+> severity (`nonfailure`, `potential`, `imminent`), never by its number, so a plan keeps its meaning when its
+> template changes, and every flowchart, PDF and field card shows the numbering of the plan's own state.
+
+New states and corrections are very welcome: see [docs/state-templates.md](docs/state-templates.md) and the
+"State template" issue form.
 
 ## Yearly upkeep
 
@@ -314,8 +325,8 @@ More detail in [docs/architecture.md](docs/architecture.md).
   release is an annotated tag `vX.Y.Z`. Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 - **Build numbers.** CI injects the run number and commit into every image (`DAMREADY_BUILD`,
   `DAMREADY_COMMIT`). Each running instance shows them in the footer and at
-  [`/healthz`](#configuration), for example `{"version": "1.0.0", "build": "42", "commit": "1a2b3c4..."}`.
-- **Container tags.** `ghcr.io/lobojoel2003/damready:1.0.0`, `:1.0`, `:1` and `:latest`, for linux/amd64
+  [`/healthz`](#configuration), for example `{"version": "1.1.0", "build": "42", "commit": "1a2b3c4..."}`.
+- **Container tags.** `ghcr.io/lobojoel2003/damready:1.1.0`, `:1.1`, `:1` and `:latest`, for linux/amd64
   and linux/arm64, with SBOM and provenance attestations.
 - **Cutting a release.**
 

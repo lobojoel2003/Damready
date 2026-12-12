@@ -1,22 +1,19 @@
-<section class="page">
-  <h1 class="section-title" id="sec-{{ section.id }}">{{ section.heading }}</h1>
+<section class="{{ section.subsection|yesno:'sub,page' }}">
+  {% include "documents/blocks/_heading.html" %}
   {% if maps %}
-    <p>The shaded area would flood if the dam failed. Numbered places are homes, buildings and roads that must be warned, evacuated or closed; they are listed in the order the flood reaches them.</p>
-    {% if map_image %}<img class="map-img" src="{{ map_image }}" alt="Inundation map for {{ dam.name }}">{% endif %}
+    <p>The shaded area would flood if the dam failed. Numbered places are homes, buildings and roads that must be warned, evacuated or closed, in the order the flood reaches them{% if not opts.table %}; they are listed with contact information elsewhere in this plan{% endif %}.</p>
+    {% if opts.map and map_image %}<img class="map-img" src="{{ map_image }}" alt="{{ opts.title|default:'Inundation map' }} for {{ dam.name }}">{% endif %}
+    {% if opts.scenarios %}
     <table>
       <tr><th>Scenario</th><th>Source</th><th>Prepared</th><th>Area</th><th>Reaches</th></tr>
       {% for m in maps %}<tr><td>{{ m.name }}<br><span class="muted small">{{ m.get_scenario_display }}</span></td><td>{{ m.get_source_display }}</td><td>{{ m.prepared_by|default:"—" }}{% if m.prepared_on %}, {{ m.prepared_on|date:"M Y" }}{% endif %}</td><td>{{ m.area_sq_mi|floatformat:2 }} sq mi</td><td>{{ m.reach_miles|floatformat:1 }} mi downstream</td></tr>{% endfor %}
     </table>
+    {% endif %}
   {% else %}
-    <div class="callout danger"><strong>No inundation map has been added to this plan.</strong> Run a dam-break analysis (for example with DSS-WISE Lite) and import the flood area before publishing.</div>
+    <div class="callout danger"><strong>No flood map has been added to this plan.</strong> Run a dam-break analysis (for example with DSS-WISE Lite) and import the flood area before publishing.</div>
   {% endif %}
+  {% if opts.table %}
   <h2>Homes, roads and facilities at risk</h2>
-  {% if features %}
-  <table>
-    <tr><th>#</th><th>Place</th><th>Type</th><th>Address</th><th>People</th><th>Flood arrives</th><th>Max depth</th><th>Who warns them</th></tr>
-    {% for f in features %}
-    <tr><td><span class="num{% if f.is_line %} road{% endif %}">{{ forloop.counter }}</span></td><td><strong>{{ f.name }}</strong>{% if f.notes %}<br><span class="muted small">{{ f.notes }}</span>{% endif %}</td><td>{{ f.get_kind_display }}</td><td>{{ f.address|default:"—" }}</td><td>{{ f.occupants|default:"—" }}</td><td>{% if f.arrival_minutes is not None %}{{ f.arrival_minutes }} min{% else %}—{% endif %}</td><td>{% if f.max_depth_ft is not None %}{{ f.max_depth_ft|floatformat:1 }} ft{% else %}—{% endif %}</td><td>{% if f.contact %}{{ f.contact.name }}<br><span class="phone">{{ f.contact.phone_primary }}</span>{% else %}County emergency management{% endif %}</td></tr>
-    {% endfor %}
-  </table>
-  {% else %}<p class="muted">No places have been marked yet.</p>{% endif %}
+  {% include "documents/blocks/_at_risk_table.html" %}
+  {% endif %}
 </section>

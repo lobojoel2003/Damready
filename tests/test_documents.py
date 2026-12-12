@@ -28,10 +28,11 @@ def full_plan(plan, contacts, flood_map):
 
 def test_plan_pdf_contains_template_sections(full_plan):
     html = pdf.render_plan_html(full_plan)
-    for section in full_plan.template.sections:
-        assert section.title.split(":")[0] in html
+    for entry in pdf.section_entries(full_plan):
+        if entry["opts"]["show_heading"]:
+            assert entry["section"].heading in html, entry["section"].heading
     assert "Wisconsin Department of Natural Resources" in html
-    assert "Level 3: Imminent failure" in html
+    assert "Level 1: Failure imminent or has happened" in html
     assert "Miller farmhouse" in html
     assert "data:image/png;base64," in html  # the static map
     data = pdf.render_plan_pdf(full_plan)
@@ -40,18 +41,18 @@ def test_plan_pdf_contains_template_sections(full_plan):
 
 def test_plan_pdf_without_map_or_contacts(plan):
     html = pdf.render_plan_html(plan)
-    assert "No inundation map has been added" in html
+    assert "No flood map has been added" in html
     assert "No flowchart has been built for this level yet" in html
     assert pdf.render_plan_pdf(plan).startswith(b"%PDF")
 
 
 def test_section_text_overrides(full_plan):
     full_plan.section_text = {"purpose": "Our own purpose statement."}
-    full_plan.level_actions = {"L3": "Run.\nCall 911."}
+    full_plan.level_actions = {"imminent": "Run.\nCall 911."}
     full_plan.save()
     html = pdf.render_plan_html(full_plan)
     assert "Our own purpose statement." in html
-    assert full_plan.actions_for("L3") == ["Run.", "Call 911."]
+    assert full_plan.actions_for("imminent") == ["Run.", "Call 911."]
 
 
 def test_field_card_is_one_page(full_plan):
@@ -122,3 +123,34 @@ def test_pdf_views(client_owner, full_plan):
     assert "Willow-Creek-Dam-field-card" in card["Content-Disposition"]
     html = client_owner.get(reverse("documents:plan_pdf", args=[full_plan.pk]), {"html": 1})
     assert html["Content-Type"].startswith("text/html")
+
+
+@pytest.mark.parametrize("code", ["RI", "FEMA"])
+def test_other_templates_render_and_field_card_fits(full_plan, code):
+    full_plan.template_code = code
+    full_plan.save()
+    html = pdf.render_plan_html(full_plan)
+    for entry in pdf.section_entries(full_plan):
+        if entry["opts"]["show_heading"]:
+            assert entry["section"].heading in html, entry["section"].heading
+    assert pdf.field_card_page_count(full_plan) == 1
+    assert pdf.render_plan_pdf(full_plan).startswith(b"%PDF")
+
+
+def test_rhode_island_specifics(full_plan):
+    full_plan.template_code = "RI"
+    full_plan.save()
+    html = pdf.render_plan_html(full_plan)
+    assert "Imminent failure" in html  # Appendix G labels
+    assert "Level 2: RIEMA" in html  # Appendix H contact checklist
+    assert "Rhode Island Emergency Management Agency" in html  # annual review approvals (Appendix M)
+    assert "2.5.2 Dam Owner/Operator" in html  # numbered responsibilities
+    assert "Level 3: Unusual incident" not in html
+
+
+def test_wisconsin_concurrence_and_level_order(full_plan):
+    html = pdf.render_plan_html(full_plan)
+    assert "1. State Dam Safety Engineer, DNR" in html
+    assert html.index("Level 1: Failure imminent or has happened") < html.index("Level 3: Unusual incident")
+    assert "Critical facility (Y/N)" in html
+    assert "DAM FAILURE SHADOW MAP (LAST PAGE)" in html
