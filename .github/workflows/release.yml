@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      commit: ${{ steps.v.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,11 +40,16 @@ jobs:
           fi
           python3 scripts/changelog_notes.py "$version" > /dev/null
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          # The tag's commit, also when the workflow is started by hand from another branch.
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   ci:
     name: CI
     needs: verify
     uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.verify.outputs.tag }}
 
   image:
     name: Publish container image
@@ -76,6 +83,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=Damready
             org.opencontainers.image.licenses=AGPL-3.0-or-later
+            org.opencontainers.image.revision=${{ needs.verify.outputs.commit }}
       - id: date
         run: echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - id: build
@@ -93,7 +101,7 @@ jobs:
           build-args: |
             DAMREADY_VERSION=${{ needs.verify.outputs.version }}
             DAMREADY_BUILD=${{ github.run_number }}
-            DAMREADY_COMMIT=${{ github.sha }}
+            DAMREADY_COMMIT=${{ needs.verify.outputs.commit }}
             DAMREADY_BUILT_AT=${{ steps.date.outputs.built_at }}
 
   github-release:
@@ -114,6 +122,7 @@ jobs:
         env:
           VERSION: ${{ needs.verify.outputs.version }}
           DIGEST: ${{ needs.image.outputs.digest }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
         run: |
           {
             python3 scripts/changelog_notes.py "$VERSION"
@@ -124,7 +133,7 @@ jobs:
             echo "docker pull $IMAGE:$VERSION"
             echo '```'
             echo
-            echo "Build ${{ github.run_number }} · commit ${GITHUB_SHA::7} · image digest \`$DIGEST\` (linux/amd64, linux/arm64)."
+            echo "Build ${{ github.run_number }} · commit ${COMMIT::7} · image digest \`$DIGEST\` (linux/amd64, linux/arm64)."
             echo
             echo "The attached PDFs and flowcharts are generated from the **fictional** demo plan (\`manage.py seed_demo\`)."
           } > notes.md

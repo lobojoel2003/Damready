@@ -8,6 +8,16 @@ number and commit in the page footer and at `/healthz`.
 
 ## [Unreleased]
 
+### Changed
+
+- GitHub Actions updated: setup-python 7, upload-artifact 7, download-artifact 8, docker/build-push-action 7,
+  setup-qemu-action 4, login-action 4 and metadata-action 6.
+
+### Fixed
+
+- Re-running the Release workflow by hand for an existing tag now tests, builds and labels the tag's commit
+  instead of the branch it was started from.
+
 ## [1.0.0] - 2026-12-10
 
 First public release.
